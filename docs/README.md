@@ -8,8 +8,8 @@ verification.
 - [Setup](setup.md): PlatformIO install, build, tests, and upload.
 - [Usage](usage.md): serial interface, calibration, and optional MQTT.
 - [Calibration](calibration.md): soil ADC references and validation.
-- [Firmware](firmware.md): source modules and build commands.
-- [Hardware notes](hardware.md): GPIO defaults and unverified physical design.
+- [Firmware](../firmware/README.md): source modules and build commands.
+- [Hardware notes](../hardware/README.md): GPIO defaults and unverified physical design.
 - [Validation](validation.md): automated checks and manual tests still needed.
 - [Troubleshooting](troubleshooting.md): build, sensor, and controller checks.
 - [Progress](progress.md): repository history, upgrade commits, and remaining work.

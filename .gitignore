@@ -15,8 +15,7 @@ firmware/.pio/
 *.log
 
 # Simulation and generated assets
-simulation/wokwi/build/*
-!simulation/wokwi/build/.gitkeep
+simulation/wokwi/build/
 
 # Python cache (kept for safe local tooling)
 __pycache__/

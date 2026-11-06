@@ -16,6 +16,8 @@ Notable project changes are recorded here. Entries follow the
 - Moved the production firmware entry point to `firmware/src/main.cpp`.
 - Read optional Wi-Fi and MQTT build settings from a local root `.env` file.
 - Clarified serial usage, simulator boundaries, and unverified hardware details.
+- Removed stale screenshots, superseded diagrams, and duplicated hardware,
+  firmware, and simulation documentation after checking references.
 
 ### Fixed
 - Invalid soil calibration and out-of-range ADC readings now invalidate the

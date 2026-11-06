@@ -1,6 +1,6 @@
 # Purpose:
 # - Remove generated simulation build artifacts.
-# - Recreate build directory and preserve .gitkeep for repository cleanliness.
+# - Recreate an empty build directory; generated files are ignored by Git.
 
 $ErrorActionPreference = "Stop"
 
@@ -22,4 +22,3 @@ if ($entries.Count -eq 0) {
 }
 
 New-Item -ItemType Directory -Force -Path $buildDir | Out-Null
-New-Item -ItemType File -Force -Path (Join-Path $buildDir ".gitkeep") | Out-Null

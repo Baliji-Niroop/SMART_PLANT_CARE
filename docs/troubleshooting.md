@@ -25,7 +25,6 @@ already running; the duration stop, watchdog, or error-state transition
 stops it. A watchdog lock requires reset. Verify that this behavior is
 acceptable for the actual installation before unattended use.
 
-The wiring image in `hardware/wiring/` conflicts with the firmware's GPIO
-assignments. Do not wire a real pump from that image or from unverified
-historical build notes. See [hardware.md](hardware.md) and
-[validation.md](validation.md).
+The repository does not include a verified physical wiring diagram. Do not
+wire a real pump from old images or unverified assumptions. See the
+[hardware notes](../hardware/README.md) and [validation.md](validation.md).

@@ -55,6 +55,10 @@ treated as test results.
   sources and SVG/PNG exports are present.
 - [x] Credential scan found only documented placeholders; no root `.env` is
   present.
+- [x] Removed stale visuals, unverified wiring assets, and duplicated
+  hardware/firmware/simulation notes after checking their references.
+- [x] Kept the replacement firmware, hardware, and simulator entry-point
+  guides and validated their local links.
 - [x] Worktree is clean. `main` and `backup/original` remain at the original
   commit; `upgrade/v2` keeps its phase commits separate.
 - [ ] GitHub-hosted CI still needs to run after the branch is pushed.

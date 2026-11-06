@@ -32,7 +32,7 @@ Contributions that improve the project without introducing hidden assumptions or
 - **Changing how sensors work?** → `docs/calibration.md` explains calibration and thresholds
 - **Modifying workflows?** → `docs/setup.md` explains what must stay synchronized
 - **Adding features?** → `docs/validation.md` shows how features are validated
-- **Updating hardware wiring?** → `hardware/README.md` shows pin mappings and electrical design
+- **Updating hardware wiring?** → `hardware/README.md` lists firmware pin assignments and unverified physical details
 - **Working on the simulation?** → `simulation/wokwi/README.md` explains simulation-specific differences
 
 ---

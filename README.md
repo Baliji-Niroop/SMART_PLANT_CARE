@@ -96,10 +96,9 @@ plant-care/
 │   ├── platformio.ini           # Build and test environments
 │   └── load_env.py              # Reads local build settings from .env
 ├── simulation/wokwi/            # Separate Wokwi sketch and circuit
-├── hardware/                    # Component notes and unverified wiring references
+├── hardware/                    # Hardware pin map; physical wiring needs confirmation
 ├── docs/                         # Setup, usage, validation, and architecture
 │   └── diagrams/                # Mermaid sources and generated SVG/PNG copies
-├── assets/                       # Existing images and legacy diagrams
 ├── .env.example                  # Fake values for optional compile-time settings
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
