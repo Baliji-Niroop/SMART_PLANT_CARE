@@ -1,9 +1,28 @@
-# Ignore generated simulation build artifacts.
-simulation/wokwi/build/*
+# OS files
+.DS_Store
+Thumbs.db
 
-# Keep directory structure tracked in Git.
-!simulation/wokwi/build/.gitkeep
+# Editor and IDE files
+.vscode/*
+!.vscode/tasks.json
 
-# PlatformIO build artifacts
+# Build outputs
 .pio/
 firmware/.pio/
+*.bin
+*.elf
+*.hex
+*.log
+
+# Simulation and generated assets
+simulation/wokwi/build/*
+!simulation/wokwi/build/.gitkeep
+
+# Python cache (kept for safe local tooling)
+__pycache__/
+*.py[cod]
+
+# Local environment files
+.env
+.env.*
+!.env.example
