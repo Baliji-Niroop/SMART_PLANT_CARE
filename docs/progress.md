@@ -37,13 +37,27 @@ treated as test results.
 - [x] **Phase 5 — documentation:** refreshed the user-facing guides, removed
   unsupported hardware/test claims, and checked Markdown links and commands.
   Verified again: ESP32 PlatformIO build succeeded; 10 native tests passed.
+  Commit: `4d0ac53`.
 - [x] **Phase 6 — automation and hygiene:** added a pinned clang-format
   configuration, an isolated pre-commit hook, and GitHub Actions checks for
   formatting, ESP32 build, and native tests. Local hook and matching build/test
   commands passed; the hosted workflow awaits a push.
-- [ ] **Phase 7 — final verification:** run documented build/tests, audit
-  secrets and stale references, and record final scorecard and remaining
-  confirmation items.
+  Commit: `9784109`.
+- [x] **Phase 7 — final verification:** completed the fresh-clone build/test,
+  documentation link/image check, diagram export check, and repository hygiene
+  audit. Hosted CI remains pending until the branch is pushed.
+
+## Final verification status
+
+- [x] README install, build, and test steps passed in a fresh local clone of
+  `upgrade/v2`; all 10 native tests passed.
+- [x] All local Markdown links and image paths resolve; all six Mermaid
+  sources and SVG/PNG exports are present.
+- [x] Credential scan found only documented placeholders; no root `.env` is
+  present.
+- [x] Worktree is clean. `main` and `backup/original` remain at the original
+  commit; `upgrade/v2` keeps its phase commits separate.
+- [ ] GitHub-hosted CI still needs to run after the branch is pushed.
 
 ## Known work remaining
 
@@ -51,4 +65,5 @@ treated as test results.
   wiring: **TODO: confirm**.
 - Wokwi token configuration that does not expose a credential in tracked
   files: **TODO: confirm**.
+- Run and record Wokwi scenarios using the current simulator/tool versions.
 - A current, genuine simulator or hardware screenshot: not yet captured.
