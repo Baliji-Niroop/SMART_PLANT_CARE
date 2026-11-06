@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: clang-format
+        name: Check C++ formatting
+        entry: clang-format --dry-run --Werror
+        language: python
+        additional_dependencies: [clang-format==19.1.7]
+        types: [c++]

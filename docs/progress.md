@@ -37,8 +37,10 @@ treated as test results.
 - [x] **Phase 5 — documentation:** refreshed the user-facing guides, removed
   unsupported hardware/test claims, and checked Markdown links and commands.
   Verified again: ESP32 PlatformIO build succeeded; 10 native tests passed.
-- [ ] **Phase 6 — automation and hygiene:** add only useful CI checks and
-  verify the repository configuration.
+- [x] **Phase 6 — automation and hygiene:** added a pinned clang-format
+  configuration, an isolated pre-commit hook, and GitHub Actions checks for
+  formatting, ESP32 build, and native tests. Local hook and matching build/test
+  commands passed; the hosted workflow awaits a push.
 - [ ] **Phase 7 — final verification:** run documented build/tests, audit
   secrets and stale references, and record final scorecard and remaining
   confirmation items.

@@ -13,7 +13,7 @@
 
 class Sensors {
  private:
-  DHTesp dht_; 
+  DHTesp dht_;
   int dhtErrorCount_;
   bool lastTankState_;
   bool lastRawTankState_;
@@ -25,10 +25,7 @@ class Sensors {
 
  public:
   Sensors()
-      : dhtErrorCount_(0),
-        lastTankState_(false),
-        lastRawTankState_(false),
-        tankDebounceStart_(0) {}
+      : dhtErrorCount_(0), lastTankState_(false), lastRawTankState_(false), tankDebounceStart_(0) {}
 
   void begin() {
     analogReadResolution(12);
@@ -63,8 +60,7 @@ class Sensors {
     const int rawSoil = analogRead(PIN_SOIL_SENSOR);
     const int dryRef = calibration.getSoilRawDry();
     const int wetRef = calibration.getSoilRawWet();
-    data.validReading = mapSoilMoisturePercent(
-        rawSoil, dryRef, wetRef, data.soilMoisturePercent);
+    data.validReading = mapSoilMoisturePercent(rawSoil, dryRef, wetRef, data.soilMoisturePercent);
 
     data.temperatureC = dht_.getTemperature();
     data.humidityPercent = dht_.getHumidity();

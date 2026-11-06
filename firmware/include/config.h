@@ -8,10 +8,10 @@
 #endif
 
 // Production firmware pin map (ESP32 DevKit V1)
-constexpr uint8_t PIN_SOIL_SENSOR = 34;   // Analog input, ADC1_CH6
-constexpr uint8_t PIN_DHT = 4;            // DHT data
-constexpr uint8_t PIN_TANK_SWITCH = 5;    // Float switch
-constexpr uint8_t PIN_RELAY = 18;         // Relay input
+constexpr uint8_t PIN_SOIL_SENSOR = 34;  // Analog input, ADC1_CH6
+constexpr uint8_t PIN_DHT = 4;           // DHT data
+constexpr uint8_t PIN_TANK_SWITCH = 5;   // Float switch
+constexpr uint8_t PIN_RELAY = 18;        // Relay input
 
 // Kept numeric to avoid include-order dependency on DHT headers.
 constexpr uint8_t DHT_SENSOR_TYPE = 22;
@@ -77,11 +77,6 @@ constexpr uint8_t RELAY_OFF = LOW;
 constexpr uint8_t TANK_SWITCH_PIN_MODE = INPUT_PULLUP;
 constexpr uint8_t TANK_WATER_PRESENT_LEVEL = LOW;
 
-enum SystemState {
-  STATE_MONITORING = 0,
-  STATE_WATERING = 1,
-  STATE_COOLDOWN = 2,
-  STATE_ERROR = 3
-};
+enum SystemState { STATE_MONITORING = 0, STATE_WATERING = 1, STATE_COOLDOWN = 2, STATE_ERROR = 3 };
 
 #endif

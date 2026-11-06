@@ -3,6 +3,7 @@
 **A small ESP32 controller that checks plant and tank conditions before it runs a pump.**
 
 [![PlatformIO](https://img.shields.io/badge/build-PlatformIO-orange?logo=platformio)](https://platformio.org/)
+[![CI](https://github.com/Baliji-Niroop/plant-care/actions/workflows/ci.yml/badge.svg)](https://github.com/Baliji-Niroop/plant-care/actions/workflows/ci.yml)
 [![Language](https://img.shields.io/badge/language-C%2B%2B11-blue)](https://isocpp.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -46,6 +47,7 @@ machine-learning model.
 | Optional telemetry | Wi-Fi and PubSubClient for MQTT |
 | Calibration storage | ESP32 Preferences (NVS) |
 | Tests | PlatformIO native environment and Unity |
+| Formatting | clang-format with repository configuration |
 | Simulation | Wokwi project and Arduino CLI helper scripts |
 
 ## Architecture overview
@@ -214,7 +216,8 @@ python -m platformio test -e native
 It covers soil mapping, invalid frames, debounce, environment limits, tank
 interlock, cooldown, watchdog behavior, and the watering path. It does not
 validate sensor hardware, wiring, pump behavior, or the Wokwi sketch. See the
-[validation checklist](docs/validation.md).
+[validation checklist](docs/validation.md). CI runs the firmware build, native
+tests, and formatting check on pushes and pull requests.
 
 ## Progress
 

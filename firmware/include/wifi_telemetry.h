@@ -26,14 +26,14 @@ class WifiTelemetry {
   void connectWiFi() {
     Serial.print("[WiFi] Connecting to configured network ");
     WiFi.begin(WIFI_SSID, WIFI_PASS);
-    
+
     int retries = 0;
     while (WiFi.status() != WL_CONNECTED && retries < 10) {
       delay(500);
       Serial.print(".");
       retries++;
     }
-    
+
     if (WiFi.status() == WL_CONNECTED) {
       Serial.println("\n[WiFi] Connected successfully");
     } else {
@@ -48,21 +48,21 @@ class WifiTelemetry {
 
     const unsigned long now = millis();
     if (now - lastMqttAttempt_ < MQTT_RECONNECT_INTERVAL_MS) {
-      return; // Cooldown active, don't block loop with connection retry
+      return;  // Cooldown active, don't block loop with connection retry
     }
 
     lastMqttAttempt_ = now;
     Serial.print("[MQTT] Connecting to broker...");
-    
+
     String clientId = "ESP32PlantCare-";
     clientId += String(random(0xffff), HEX);
-    
+
     if (client_.connect(clientId.c_str())) {
       Serial.println("connected");
       client_.subscribe("/plant/override");
     } else {
-      Serial.printf("failed, rc=%d. Will retry in %lu seconds.\n", 
-                    client_.state(), MQTT_RECONNECT_INTERVAL_MS / 1000UL);
+      Serial.printf("failed, rc=%d. Will retry in %lu seconds.\n", client_.state(),
+                    MQTT_RECONNECT_INTERVAL_MS / 1000UL);
     }
   }
 
@@ -72,9 +72,9 @@ class WifiTelemetry {
     for (unsigned int i = 0; i < length; i++) {
       message += static_cast<char>(payload[i]);
     }
-    
+
     Serial.printf("[MQTT] Message arrived on [%s]: %s\n", topic, message.c_str());
-    
+
     // Remote override logic (future expansion)
     if (String(topic) == "/plant/override" && message == "PUMP_ON") {
       Serial.println("[MQTT] Manual override: PUMP_ON requested via remote telemetry");
@@ -85,10 +85,10 @@ class WifiTelemetry {
   /**
    * @brief Construct a new Wifi Telemetry object
    */
-  WifiTelemetry() 
-      : client_(espClient_), 
-        lastPublishTime_(0), 
-        publishIntervalMs_(30000UL), 
+  WifiTelemetry()
+      : client_(espClient_),
+        lastPublishTime_(0),
+        publishIntervalMs_(30000UL),
         mqttEnabled_(false),
         lastMqttAttempt_(0) {
     if (WIFI_SSID[0] != '\0' && String(WIFI_SSID) != "YOUR_WIFI_SSID") {
@@ -104,7 +104,7 @@ class WifiTelemetry {
       Serial.println("[WiFi] Telemetry disabled (default SSID detected).");
       return;
     }
-    
+
     connectWiFi();
     client_.setServer(MQTT_BROKER, MQTT_PORT);
     client_.setCallback(mqttCallback);
@@ -116,7 +116,7 @@ class WifiTelemetry {
    */
   void update() {
     if (!mqttEnabled_) return;
-    
+
     if (WiFi.status() == WL_CONNECTED) {
       if (!client_.connected()) {
         connectMQTT();
@@ -129,7 +129,7 @@ class WifiTelemetry {
   /**
    * @brief Publishes a JSON payload containing the current plant status to the MQTT broker.
    * Rate limited to publishIntervalMs_.
-   * 
+   *
    * @param data The most recent SensorData frame.
    * @param state The current system state machine state.
    * @param decision The string explanation of the current decision.
@@ -139,10 +139,12 @@ class WifiTelemetry {
 
     if (millis() - lastPublishTime_ >= publishIntervalMs_) {
       lastPublishTime_ = millis();
-      
+
       String json = "{";
-      json += "\"temp_c\":" + (isnan(data.temperatureC) ? "null" : String(data.temperatureC, 1)) + ",";
-      json += "\"humidity_pct\":" + (isnan(data.humidityPercent) ? "null" : String(data.humidityPercent, 1)) + ",";
+      json +=
+          "\"temp_c\":" + (isnan(data.temperatureC) ? "null" : String(data.temperatureC, 1)) + ",";
+      json += "\"humidity_pct\":" +
+              (isnan(data.humidityPercent) ? "null" : String(data.humidityPercent, 1)) + ",";
       json += "\"soil_moisture_pct\":" + String(data.soilMoisturePercent) + ",";
       json += "\"tank_ok\":" + String(data.tankHasWater ? "true" : "false") + ",";
       json += "\"sensor_valid\":" + String(data.validReading ? "true" : "false") + ",";
@@ -158,4 +160,4 @@ class WifiTelemetry {
 // Global instance defined in the production main.cpp.
 extern WifiTelemetry wifiTelemetry;
 
-#endif // WIFI_TELEMETRY_H
+#endif  // WIFI_TELEMETRY_H

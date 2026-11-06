@@ -63,6 +63,15 @@ If you're modifying files in `firmware/` or `firmware/include/`, verify all of t
 - Do not claim Wokwi behavior has been validated unless you ran it and recorded
   the result.
 
+**Formatting:**
+- Install `pre-commit` for the local formatting hook. On Windows, use
+  `py -3.12 -m pip install pre-commit`. The hook installs its pinned
+  `clang-format` tool in an isolated environment.
+- Run `py -3.12 -m pre_commit install` once, then
+  `py -3.12 -m pre_commit run --all-files` before submitting.
+- The CI workflow checks formatting, builds the ESP32 target, and runs native
+  tests on pushes and pull requests.
+
 **Documentation stays synchronized:**
 - If code structure changes, update `firmware/README.md`
 - If logic flow changes, update `docs/architecture.md`

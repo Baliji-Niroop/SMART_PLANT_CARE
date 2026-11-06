@@ -13,7 +13,7 @@ static const uint8_t PIN_RELAY = 18;
 // Simulation control tuning
 // Lower threshold (35%) for easier simulation demos vs production firmware (60%).
 // This makes watering cycles happen faster while validating behavior.
-static const int MOISTURE_THRESHOLD_PERCENT = 35;   // Start watering below this moisture level
+static const int MOISTURE_THRESHOLD_PERCENT = 35;  // Start watering below this moisture level
 static const float TEMP_MIN_C = 15.0f;
 static const float TEMP_MAX_C = 40.0f;
 static const float HUMIDITY_MIN_PERCENT = 30.0f;
@@ -87,7 +87,7 @@ void stopWateringAndCooldown(unsigned long now) {
 }
 
 // Decision logic and cooldown handling.
-void updateIrrigation(const SensorFrame &s, unsigned long now) {
+void updateIrrigation(const SensorFrame& s, unsigned long now) {
   if (pumpOn) {
     // Safety timeout if the pump runs too long.
     if (now - wateringStartedAt >= WATERING_WATCHDOG_MS) {
@@ -123,8 +123,7 @@ void updateIrrigation(const SensorFrame &s, unsigned long now) {
   }
 
   const bool isDry = s.moisturePercent < MOISTURE_THRESHOLD_PERCENT;
-  const bool envSafe = s.temperatureC >= TEMP_MIN_C &&
-                       s.temperatureC <= TEMP_MAX_C &&
+  const bool envSafe = s.temperatureC >= TEMP_MIN_C && s.temperatureC <= TEMP_MAX_C &&
                        s.humidityPercent >= HUMIDITY_MIN_PERCENT &&
                        s.humidityPercent <= HUMIDITY_MAX_PERCENT;
   if (!s.tankHasWater) {
@@ -145,7 +144,7 @@ void updateIrrigation(const SensorFrame &s, unsigned long now) {
 }
 
 // Serial telemetry output.
-void printTelemetry(const SensorFrame &s, unsigned long now) {
+void printTelemetry(const SensorFrame& s, unsigned long now) {
   Serial.print("t_ms=");
   Serial.print(now);
 

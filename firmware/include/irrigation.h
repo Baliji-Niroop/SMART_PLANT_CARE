@@ -9,11 +9,7 @@
 #include "config.h"
 #include "sensor_data.h"
 
-enum PumpState {
-  PUMP_OFF = 0,
-  PUMP_RUNNING = 1,
-  PUMP_WATCHDOG_TRIGGERED = 2
-};
+enum PumpState { PUMP_OFF = 0, PUMP_RUNNING = 1, PUMP_WATCHDOG_TRIGGERED = 2 };
 
 struct IrrigationDecision {
   bool shouldWater;
@@ -33,10 +29,7 @@ class IrrigationController {
 
  public:
   IrrigationController()
-      : lastWaterTime_(0),
-        consecutiveDryReadings_(0),
-        pumpState_(PUMP_OFF),
-        pumpStartTime_(0) {}
+      : lastWaterTime_(0), consecutiveDryReadings_(0), pumpState_(PUMP_OFF), pumpStartTime_(0) {}
 
   void begin() {
     pinMode(PIN_RELAY, OUTPUT);
@@ -45,8 +38,7 @@ class IrrigationController {
 
   bool isEnvSafe(float temperatureC, float humidityPercent) const {
     return temperatureC >= TEMP_MIN_C && temperatureC <= TEMP_MAX_C &&
-           humidityPercent >= HUMIDITY_MIN_PERCENT &&
-           humidityPercent <= HUMIDITY_MAX_PERCENT;
+           humidityPercent >= HUMIDITY_MIN_PERCENT && humidityPercent <= HUMIDITY_MAX_PERCENT;
   }
 
   bool inCooldown() const {
@@ -92,9 +84,8 @@ class IrrigationController {
 
     const bool debouncePassed = consecutiveDryReadings_ >= DECISION_DEBOUNCE_READINGS;
 
-    decision.shouldWater = decision.soilIsDry && decision.envIsSafe &&
-                           decision.tankHasWater && decision.cooldownExpired &&
-                           debouncePassed;
+    decision.shouldWater = decision.soilIsDry && decision.envIsSafe && decision.tankHasWater &&
+                           decision.cooldownExpired && debouncePassed;
 
     if (decision.shouldWater) {
       decision.reason = "Ready to water";
@@ -157,13 +148,9 @@ class IrrigationController {
     }
   }
 
-  PumpState state() const {
-    return pumpState_;
-  }
+  PumpState state() const { return pumpState_; }
 
-  bool isRunning() const {
-    return pumpState_ == PUMP_RUNNING;
-  }
+  bool isRunning() const { return pumpState_ == PUMP_RUNNING; }
 
   unsigned long pumpRuntimeSeconds() const {
     if (!isRunning()) {

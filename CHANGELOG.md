@@ -2,6 +2,10 @@
 
 ## 2026-11-06
 
+### Automation
+- Added GitHub Actions checks for formatting, ESP32 builds, and native tests.
+- Added a local pre-commit formatting hook and repository clang-format config.
+
 ### Changed
 - Moved the production firmware entry point to `firmware/src/main.cpp`.
 - Validated soil calibration and ADC input before using a frame for watering.

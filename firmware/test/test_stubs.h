@@ -19,15 +19,11 @@ extern unsigned long mock_millis_val;
 inline void pinMode(uint8_t, uint8_t) {}
 inline void digitalWrite(uint8_t, uint8_t) {}
 inline int analogRead(uint8_t) { return 0; }
-inline int constrain(int value, int low, int high) {
-  return std::max(low, std::min(value, high));
-}
+inline int constrain(int value, int low, int high) { return std::max(low, std::min(value, high)); }
 inline float constrain(float value, float low, float high) {
   return std::max(low, std::min(value, high));
 }
-inline unsigned long millis() {
-  return mock_millis_val;
-}
+inline unsigned long millis() { return mock_millis_val; }
 using std::isnan;
 
 #endif

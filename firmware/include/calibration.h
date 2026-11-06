@@ -29,13 +29,11 @@ class Calibration {
  public:
   /**
    * @brief Construct a new Calibration object
-   * 
+   *
    * @param soilPin The GPIO pin used for analog soil moisture reading.
    */
-  explicit Calibration(uint8_t soilPin) 
-      : soilRawDry_(DEFAULT_SOIL_RAW_DRY), 
-        soilRawWet_(DEFAULT_SOIL_RAW_WET), 
-        pinSoil_(soilPin) {}
+  explicit Calibration(uint8_t soilPin)
+      : soilRawDry_(DEFAULT_SOIL_RAW_DRY), soilRawWet_(DEFAULT_SOIL_RAW_WET), pinSoil_(soilPin) {}
 
   /**
    * @brief Initializes NVS and handles the initial 10-second calibration window.
@@ -51,7 +49,7 @@ class Calibration {
     Serial.println(" -> Send 'D' via Serial to save current reading as DRY reference.");
     Serial.println(" -> Send 'W' via Serial to save current reading as WET reference.");
     Serial.printf(" [Current Status] DRY: %d, WET: %d\n", soilRawDry_, soilRawWet_);
-    
+
     const unsigned long startWait = millis();
     while (millis() - startWait < CALIBRATION_WINDOW_MS) {
       if (Serial.available() > 0) {
@@ -76,19 +74,15 @@ class Calibration {
   /**
    * @brief Get the raw ADC value representing dry soil.
    */
-  int getSoilRawDry() const { 
-    return soilRawDry_; 
-  }
+  int getSoilRawDry() const { return soilRawDry_; }
 
   /**
    * @brief Get the raw ADC value representing wet (saturated) soil.
    */
-  int getSoilRawWet() const { 
-    return soilRawWet_; 
-  }
+  int getSoilRawWet() const { return soilRawWet_; }
 };
 
 // Global instance defined in the production main.cpp.
 extern Calibration calibration;
 
-#endif // CALIBRATION_H
+#endif  // CALIBRATION_H

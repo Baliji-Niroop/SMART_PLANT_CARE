@@ -125,9 +125,7 @@ void testAllConditionsAllowWatering() {
   TEST_ASSERT_TRUE(controller.evaluate(data).shouldWater);
 }
 
-void setUp() {
-  mock_millis_val = 0;
-}
+void setUp() { mock_millis_val = 0; }
 
 void tearDown() {}
 
