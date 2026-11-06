@@ -5,7 +5,7 @@ This guide describes a clean assembly and validation sequence for the current ha
 ## 1. Pre-assembly checklist
 
 - [ ] all parts available (`../components/bom.txt`)
-- [ ] ESP32 ready for production firmware (`firmware/firmware.ino`)
+- [ ] ESP32 ready for production firmware (PlatformIO project in `firmware/`)
 - [ ] USB cable and serial monitor access
 - [ ] breadboard and jumper wires
 - [ ] external 5V supply for relay and pump

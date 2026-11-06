@@ -5,7 +5,7 @@ The firmware architecture is decoupled and strictly object-oriented. For a deep 
 ## Build Systems
 The project strictly supports:
 1. **PlatformIO**: Configurations are fully defined in `firmware/platformio.ini`.
-2. **Arduino CLI**: Standard compilation directly against `firmware/firmware.ino`.
+2. **Arduino CLI**: PlatformIO is the supported build configuration for `firmware/src/main.cpp`.
 
 ## Module Segregation
 - **Sensor Data (`sensor_data.h`)**: Pure data structures detached from hardware logic.

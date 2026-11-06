@@ -25,7 +25,7 @@ The simulation is useful if you're learning how the system works, or if you've m
 
 **To validate behavior:**
 
-Follow the scenarios in `docs/06_validation.md`. The simulation is useful specifically because you can test failure modes—set tank to empty, change temperature to freezing, etc.—without breaking real hardware.
+Follow the scenarios in `docs/validation.md`. The simulation is useful specifically because you can test failure modes—set tank to empty, change temperature to freezing, etc.—without breaking real hardware.
 
 ## What This Proves
 
@@ -48,4 +48,4 @@ The simulation firmware is different from the production firmware on purpose:
 
 The simulation is for learning and validating the *logic*. Once you're confident the decision-making is correct, you move to hardware with the production firmware.
 
-🔴 **Critical warning:** Don't flash `simulation/wokwi/sketch.ino` to a real ESP32. It's designed to run in Wokwi only. Use `firmware/firmware.ino` for hardware.
+🔴 **Critical warning:** Don't flash `simulation/wokwi/sketch.ino` to a real ESP32. It's designed to run in Wokwi only. Use the PlatformIO project in `firmware/` for hardware.

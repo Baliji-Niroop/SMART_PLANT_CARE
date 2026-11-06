@@ -1,12 +1,12 @@
 // ESP32 smart plant care production firmware.
 // Coordinates sensing, irrigation decisions, safety checks, and telemetry.
 
-#include "include/config.h"
-#include "include/sensors.h"
-#include "include/irrigation.h"
-#include "include/telemetry.h"
-#include "include/wifi_telemetry.h"
-#include "include/calibration.h"
+#include "config.h"
+#include "sensors.h"
+#include "irrigation.h"
+#include "telemetry.h"
+#include "wifi_telemetry.h"
+#include "calibration.h"
 
 Sensors sensors;
 IrrigationController irrigation;

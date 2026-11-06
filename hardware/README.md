@@ -93,7 +93,7 @@ Detailed wiring graph:
 
 For physical ESP32 deployment, flash only:
 
-- `firmware/firmware.ino`
+- PlatformIO project in `firmware/` (entry point: `src/main.cpp`)
 
 Do not flash:
 

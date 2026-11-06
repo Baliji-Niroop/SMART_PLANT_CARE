@@ -47,7 +47,7 @@ Use one of the following:
 
 ### 3.4 Validate behavior
 
-Run checklist scenarios in [docs/06_validation.md](06_validation.md).
+Run checklist scenarios in [validation.md](validation.md).
 
 ## 4. Hardware deployment (ESP32)
 
@@ -62,7 +62,7 @@ Follow:
 
 Flash only:
 
-- `firmware/firmware.ino`
+- `firmware/src/main.cpp`
 
 Do not flash:
 

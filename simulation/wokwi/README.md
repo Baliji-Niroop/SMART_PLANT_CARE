@@ -27,7 +27,7 @@ Use this file only for simulation:
 
 Use this file for physical hardware:
 
-- `firmware/firmware.ino`
+- `firmware/src/main.cpp`
 
 Do not flash the simulation sketch to real hardware.
 
@@ -70,4 +70,4 @@ After startup, validate:
 - environment safety hold behavior
 - cooldown behavior
 
-Use `../../docs/06_validation.md` for the formal scenario checklist.
+Use `../../docs/validation.md` for the formal scenario checklist.

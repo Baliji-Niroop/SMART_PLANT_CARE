@@ -2,7 +2,7 @@
 
 This checklist validates Wokwi simulation behavior for `simulation/wokwi/sketch.ino`.
 
-It does not validate physical hardware behavior from `firmware/firmware.ino`.
+It does not validate physical hardware behavior from `firmware/src/main.cpp`.
 
 ## Scope and expected context
 

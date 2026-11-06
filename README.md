@@ -46,14 +46,13 @@ plant-care/
 ├── CONTRIBUTING.md               # Contribution notes
 ├── docs/                        # Architecture, hardware, calibration, troubleshooting
 │   ├── README.md
-│   ├── PROGRESS.md               # Build timeline and milestones
-│   ├── CHANGELOG.md              # Short change log, newest first
-│   ├── 01_architecture.md
-│   ├── 04_calibration.md
-│   ├── 06_validation.md
-│   └── 07_troubleshooting.md
+│   ├── progress.md               # Build timeline and milestones
+│   ├── architecture.md
+│   ├── calibration.md
+│   ├── validation.md
+│   └── troubleshooting.md
 ├── firmware/                     # Production ESP32 firmware and tests
-│   ├── firmware.ino
+│   ├── src/main.cpp
 │   ├── platformio.ini
 │   ├── include/
 │   └── test/
@@ -176,4 +175,4 @@ Email: niroop.2015@gmail.com
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE).
 
-[Progress log](docs/PROGRESS.md) | [Changelog](docs/CHANGELOG.md)
+[Progress log](docs/progress.md) | [Changelog](CHANGELOG.md)

@@ -23,14 +23,14 @@ Contributions that improve the project without introducing hidden assumptions or
 **Take 15 minutes and read these:**
 
 1. [`README.md`](./README.md) — What this system actually does and why
-2. [`docs/01_architecture.md`](./docs/01_architecture.md) — How the decision logic works
-3. [`docs/05_deployment.md`](./docs/05_deployment.md) — End-to-end workflow and decision procedures
+2. [`docs/architecture.md`](./docs/architecture.md) — How the decision logic works
+3. [`docs/setup.md`](./docs/setup.md) — End-to-end workflow and decision procedures
 
 **Then, based on what you're changing, read:**
 
-- **Changing how sensors work?** → `docs/04_calibration.md` explains calibration and thresholds
-- **Modifying workflows?** → `docs/05_deployment.md` explains what must stay synchronized
-- **Adding features?** → `docs/06_validation.md` shows how features are validated
+- **Changing how sensors work?** → `docs/calibration.md` explains calibration and thresholds
+- **Modifying workflows?** → `docs/setup.md` explains what must stay synchronized
+- **Adding features?** → `docs/validation.md` shows how features are validated
 - **Updating hardware wiring?** → `hardware/README.md` shows pin mappings and electrical design
 - **Working on the simulation?** → `simulation/wokwi/README.md` explains simulation-specific differences
 
@@ -60,13 +60,13 @@ If you're modifying files in `firmware/` or `firmware/include/`, verify all of t
 - All magic numbers live in config.h with clear labels
 
 **Validation:**
-- Code compiles without warnings using Arduino CLI: `arduino-cli compile --fqbn esp32:esp32:esp32 firmware/firmware.ino`
+- Build production firmware with `python -m platformio run -e esp32doit-devkit-v1` from `firmware/`.
 - Simulation still builds and runs (`Wokwi: Build Firmware` task)
 - Any behavior changes are reflected in validation scenarios
 
 **Documentation stays synchronized:**
 - If code structure changes, update `firmware/README.md`
-- If logic flow changes, update `docs/01_architecture.md`
+- If logic flow changes, update `docs/architecture.md`
 - If pin mapping changes, update `hardware/README.md`
 
 ---
@@ -90,7 +90,7 @@ If you're modifying files in `simulation/wokwi/`:
 - Scripts referenced in `README.md` still execute correctly
 
 **Validation:**
-- Test scenarios in `docs/06_validation.md` still pass
+- Test scenarios in `docs/validation.md` still pass
 - New behavior has corresponding validation steps
 - Telemetry output format stays consistent
 
@@ -141,7 +141,7 @@ Add watchdog timer for pump runtime protection
 - Telemetry reports watchdog activation events
 - Verified in simulation scenarios 4 and 5
 
-Refs: docs/01_architecture.md#safety-mechanisms
+Refs: docs/architecture.md#safety-measures
 ```
 
 **Bad commit messages:**

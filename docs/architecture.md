@@ -8,7 +8,7 @@ This ESP32â€‘based controller automates plant watering. It reads four sensors â€
 
 | Module | Purpose |
 |--------|---------|
-| `firmware.ino` | Glue code that wires everything together and runs the main loop. |
+| `src/main.cpp` | Entry point that wires the modules together and runs the main loop. |
 | `include/config.h` | All pin numbers, thresholds, and timing constants live here. |
 | `include/sensors.h` | Reads the hardware sensors and builds a `SensorData` structure. |
 | `include/irrigation.h` | Encapsulates the decision engine and pump control logic. |

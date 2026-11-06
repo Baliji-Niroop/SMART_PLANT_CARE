@@ -54,12 +54,12 @@ After calibrating, confirm the following behaviors:
 - **Dry Soil:** Pull probe out into dry air. Verify that pump starts (if tank has water and cooldown has elapsed).
 - **Empty Tank:** With dry soil, lift the float switch (empty state). Verify the pump turns off immediately and decision changes to `Tank is empty`.
 
-Refer to [docs/06_validation.md](06_validation.md) for step-by-step validation procedures.
+Refer to [validation.md](validation.md) for step-by-step validation procedures.
 
 ## 6. Simulation vs. Production Note
 
 * **Simulation (`simulation/wokwi/sketch.ino`):** Uses a simplified linear mapping (`0-4095` maps to `0-100%`) with a lower threshold (`35%`) to make browser testing rapid. It does not utilize NVS.
-* **Production (`firmware/firmware.ino`):** Uses the calibrated NVS-backed mapping described above.
+* **Production (`firmware/src/main.cpp`):** Uses the calibrated NVS-backed mapping described above.
 
 ## 7. Related Configuration Parameters
 
