@@ -1,158 +1,179 @@
-# ESP32 Smart Plant Care System
+# ESP32 Smart Plant Care
 
-![System Architecture](assets/diagrams/system-architecture.svg)
-![Wiring Diagram](hardware/wiring/wiring-diagram.png)
+![PlatformIO](https://img.shields.io/badge/PlatformIO-ESP32-000000?logo=platformio&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+![Status](https://img.shields.io/badge/status-simulation%20%2B%20firmware-blue)
 
-A small ESP32‑based irrigation controller that keeps plants healthy by watering only when the conditions are right. It monitors soil moisture, temperature, humidity, and tank level, then decides whether to turn on the pump. The design is simple enough for hobbyists, yet robust enough for daily use.
+A small ESP32-based irrigation controller for keeping plants healthy without overwatering them.
 
-## Why This Project Exists
+## Demo
 
-Plants are easy to forget. Too much water drowns them; too little leaves them thirsty. This firmware replaces guesswork with reliable logic:
-- **Safety first:** Every sensor must agree before the pump runs.
-- **Transparency:** All decisions are printed to the serial monitor.
-- **Learn by doing:** A Wokwi simulation lets you experiment without hardware.
+![Validation screenshot](assets/screenshots/validation_scenarios.png)
 
-## Quick Start Guide
+> Demo note: the project includes a validation screenshot in assets/screenshots; a real hardware photo can be added later if you want to show the installed system.
 
-1. **Clone the repo**
-   ```bash
-   git clone https://github.com/yourusername/ESP32-PLANT-CARE.git
-   ```
-2. **Upload the firmware**
-   - Open `firmware/` in PlatformIO or the Arduino IDE.
-   - Build and upload to your ESP32.
-3. **Wire the hardware**
-   - Follow the wiring diagram in `hardware/wiring/wiring-diagram.png`.
-4. **Open the serial monitor**
-   - Set the baud rate to **115200**.
-   - Answer the 10‑second calibration prompt.
-5. **Watch it work**
-   - The system prints sensor readings and explains why the pump turns on or stays off.
+## Why I built it
 
----
+Plants are easy to forget. This project keeps the watering decision simple and safe: it checks the soil, the environment, and the tank before turning on the pump.
 
-## How It Works
+## Features
 
-### Sensors
-- **Soil sensor** (GPIO34) gives an ADC reading (0‑4095).
-- **DHT22** (GPIO4) supplies temperature and humidity.
-- **Float switch** (GPIO5) tells us if the water tank is empty.
+- Reads soil moisture, temperature, humidity, and tank level.
+- Blocks watering when sensor data is invalid or the environment is unsafe.
+- Prevents rapid restart by using a cooldown period after each pump cycle.
+- Stops the pump if it runs too long or if the tank is empty.
+- Reports status through the serial monitor and optional MQTT/Wi-Fi telemetry.
+- Includes a Wokwi simulation for safe testing before hardware use.
 
-### Decision Logic
-The controller evaluates seven conditions. If any one fails, the pump stays off:
-1. Sensor data is valid.
-2. Soil is dry enough.
-3. A short‑term debounce timer has expired.
-4. Temperature is within a safe range.
-5. Humidity is within a safe range.
-6. The tank contains water.
-7. The cooldown period after a previous watering has passed.
+## Tech stack
 
-When all conditions pass, the pump (GPIO18) is powered for a preset duration, then a cooldown timer starts.
+| Area | Details |
+|---|---|
+| Controller | ESP32 DevKit V1 |
+| Firmware | Arduino framework via PlatformIO |
+| Sensors | Capacitive soil sensor, DHT22, float switch |
+| Communication | Wi-Fi + PubSubClient for MQTT |
+| Simulation | Wokwi |
+| Testing | PlatformIO native tests |
 
----
+## Project structure
 
-## Project Structure
+```text
+plant-care/
+├── README.md                     # Project overview and setup guide
+├── LICENSE                       # MIT license
+├── .gitignore                    # Local build and editor exclusions
+├── CONTRIBUTING.md               # Contribution notes
+├── docs/                        # Architecture, hardware, calibration, troubleshooting
+│   ├── README.md
+│   ├── PROGRESS.md               # Build timeline and milestones
+│   ├── CHANGELOG.md              # Short change log, newest first
+│   ├── 01_architecture.md
+│   ├── 04_calibration.md
+│   ├── 06_validation.md
+│   └── 07_troubleshooting.md
+├── firmware/                     # Production ESP32 firmware and tests
+│   ├── firmware.ino
+│   ├── platformio.ini
+│   ├── include/
+│   └── test/
+├── hardware/                    # Components, wiring diagrams, and build notes
+│   ├── components/
+│   └── wiring/
+├── simulation/                   # Wokwi simulator files
+│   ├── README.md
+│   └── wokwi/
+├── assets/                       # Diagrams and screenshots used in docs
+│   ├── diagrams/
+│   └── screenshots/
+└── .vscode/                      # Local editor tasks
+```
 
-- `firmware/` – Production firmware for the ESP32.
-- `simulation/` – Wokwi digital‑twin for safe experimentation.
-- `hardware/` – Wiring diagrams, bill of materials, and assembly guides.
-- `docs/` – Detailed technical documentation.
-- `assets/` – Images and diagrams used throughout the repo.
+## How it works
 
----
+```mermaid
+flowchart TD
+A[Read soil, temperature, humidity, tank state] --> B{Sensors valid?}
+B -- No --> C[Hold and report fault]
+B -- Yes --> D{Soil dry enough?}
+D -- No --> E[Hold]
+D -- Yes --> F{Environment safe?}
+F -- No --> G[Hold]
+F -- Yes --> H{Tank has water?}
+H -- No --> I[Hold]
+H -- Yes --> J{Cooldown finished?}
+J -- No --> K[Hold]
+J -- Yes --> L[Start pump]
+L --> M[Pump runs for set time]
+M --> N[Cooldown starts]
+```
 
-## Getting Started
+The controller checks the plant state and safety rules before watering. If one rule fails, the pump stays off.
 
-### Path 1 – Learn (≈30 min)
-1. Read this README.
-2. Browse `docs/01_architecture.md` for the system design.
-3. Run the Wokwi simulation (`simulation/README.md`).
-4. Try the validation scenarios in `docs/06_validation.md`.
+## Getting started
 
-### Path 2 – Build (2‑3 h)
-1. Review the component list in `hardware/components/README.md`.
-2. Gather parts (≈ $40‑$60 total).
-3. Follow the step‑by‑step wiring guide in `hardware/wiring/build-guide.md`.
-4. Flash the firmware (`firmware/README.md`).
-5. Calibrate the sensor using `docs/04_calibration.md`.
-6. Validate the system on a real plant (`docs/06_validation.md`).
+### Prerequisites
 
-### Path 3 – Contribute
-1. Read `CONTRIBUTING.md` for the project’s philosophy.
-2. Study the architecture (`docs/01_architecture.md`).
-3. Test changes in the simulation.
-4. Run the validation suite before opening a pull request.
+- Python 3
+- PlatformIO CLI
+- ESP32 board support for PlatformIO
+- For the native test target on Windows: a C/C++ toolchain such as MinGW/MSYS2 or Visual Studio Build Tools
+- Optional: Wokwi account and CLI for simulation testing
 
----
+### Install
 
-## Calibration & Validation
+```bash
+git clone https://github.com/Baliji-Niroop/plant-care.git
+cd plant-care
+python -m pip install platformio
+```
 
-The firmware ships with reference values:
-- **Dry reference:** ~3950 ADC counts (sensor in air).
-- **Wet reference:** ~1650 ADC counts (sensor in saturated soil).
-- **Mapping:** `percentage = 100 × (3950 - ADC) / (3950 - 1650)`.
+### Build the native test target
 
-Adjust these numbers in `docs/04_calibration.md` if your sensor behaves differently.
+```bash
+cd firmware
+python -m platformio test -e native
+```
 
-### Validation Checklist
-- **Wet soil:** Pump stays off.
-- **Dry soil:** Pump turns on when other safety checks pass.
-- **Empty tank:** Pump remains off regardless of soil moisture.
-- **Cooldown:** Pump does not restart immediately after a cycle.
-- **Watchdog:** Pump stops automatically if it runs too long.
+### Build the ESP32 firmware
 
-All checks are documented in `docs/06_validation.md`.
+```bash
+cd firmware
+python -m platformio run -e esp32doit-devkit-v1
+```
 
----
+### Upload to hardware
 
-## Important Warnings
+```bash
+cd firmware
+python -m platformio run -e esp32doit-devkit-v1 -t upload
+```
 
-🚨 **Never flash the Wokwi simulation sketch (`simulation/wokwi/sketch.ino`) to real hardware.** The simulation uses different timing and polarity and will damage the device. Always use `firmware/firmware.ino` for the actual ESP32.
+## Usage
 
----
+Use the serial monitor at 115200 baud while the device runs:
 
-## Technical Specs
+```bash
+cd firmware
+python -m platformio device monitor -b 115200
+```
 
-- **Microcontroller:** ESP32 DevKit V1 (240 MHz, 520 KB SRAM, 4 MB Flash).
-- **Power:** 3.3 V logic, separate 5 V rail for the pump and relay.
-- **Sensor loop:** Approximately every 5 seconds.
-- **Serial output:** 115200 baud, human‑readable.
-- **Decision thresholds:** Configurable in `firmware/include/config.h`.
-- **Reliability target:** 99.5 % uptime for irrigation decisions.
+Expected output includes messages such as:
 
----
+```text
+ESP32 Smart Plant Irrigation
+System ready. Monitoring started.
+[init] Production firmware online
+```
 
-## Navigation
+If the sensor values are valid and the soil is dry, the controller may print a pump-start event and then move into cooldown.
 
-| Document | Purpose |
-|----------|---------|
-| `docs/README.md` | Overview of all documentation |
-| `docs/01_architecture.md` | System design details |
-| `docs/04_calibration.md` | Calibration procedures |
-| `docs/05_deployment.md` | Step‑by‑step deployment |
-| `docs/06_validation.md` | Test scenarios |
-| `docs/07_troubleshooting.md` | Known issues and fixes |
-| `firmware/README.md` | Firmware build instructions |
-| `simulation/README.md` | Simulation setup |
-| `hardware/README.md` | Hardware design reference |
-| `CONTRIBUTING.md` | How to contribute |
+## Project status
 
----
+- [x] Firmware reads soil moisture, temperature, and humidity.
+- [x] Tank-empty safety check is in place.
+- [x] Pump start, cooldown, and watchdog logic exist.
+- [x] Serial telemetry is implemented.
+- [x] MQTT/Wi-Fi telemetry is available as an optional feature.
+- [x] Wokwi simulation and validation notes are included.
+- [x] Documentation and diagrams are in the repo.
+- [ ] Real-world field deployment has not been recorded in this repo.
+- [ ] No live hardware dashboard is included in the project.
+
+## Future improvements
+
+- Improve real-plant calibration notes with measured examples.
+- Add a simple dashboard for live telemetry.
+- Document full hardware assembly and testing steps for beginners.
+
+## Author
+
+Baliji Niroop  
+GitHub: https://github.com/Baliji-Niroop  
+Email: niroop.2015@gmail.com
 
 ## License
 
-MIT – see the `LICENSE` file for details.
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
 
----
-
-## Support
-
-- **General questions?** Start with `docs/01_architecture.md`.
-- **Build problems?** Check `docs/07_troubleshooting.md`.
-- **Found a bug?** Run the validation checklist and open an issue.
-- **Want to help?** Follow the contribution guide in `CONTRIBUTING.md`.
-
----
-
-**Project Status:** Production‑ready, validated in both simulation and hardware. Feel free to clone, build, and improve!
+[Progress log](docs/PROGRESS.md) | [Changelog](docs/CHANGELOG.md)
