@@ -24,7 +24,7 @@ class WifiTelemetry {
   static constexpr unsigned long MQTT_RECONNECT_INTERVAL_MS = 15000UL;
 
   void connectWiFi() {
-    Serial.printf("[WiFi] Connecting to %s ", WIFI_SSID);
+    Serial.print("[WiFi] Connecting to configured network ");
     WiFi.begin(WIFI_SSID, WIFI_PASS);
     
     int retries = 0;
@@ -91,7 +91,7 @@ class WifiTelemetry {
         publishIntervalMs_(30000UL), 
         mqttEnabled_(false),
         lastMqttAttempt_(0) {
-    if (String(WIFI_SSID) != "YOUR_WIFI_SSID") {
+    if (WIFI_SSID[0] != '\0' && String(WIFI_SSID) != "YOUR_WIFI_SSID") {
       mqttEnabled_ = true;
     }
   }

@@ -28,11 +28,6 @@ inline float constrain(float value, float low, float high) {
 inline unsigned long millis() {
   return mock_millis_val;
 }
-inline bool isnan(float value) {
-  return std::isnan(value);
-}
-inline bool isnan(double value) {
-  return std::isnan(value);
-}
+using std::isnan;
 
 #endif

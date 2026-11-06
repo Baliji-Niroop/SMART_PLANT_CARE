@@ -1,110 +1,147 @@
-/**
- * @file test_irrigation.cpp
- * @brief Standalone unit tests for IrrigationController decision logic.
- *
- * Validates the 7-stage safety checks required before watering.
- * This can be run natively (e.g., via PlatformIO native env or g++).
- */
-
 #define UNIT_TEST 1
 
-#include <iostream>
-#include <cassert>
-#include <string>
+#include <unity.h>
+
+#include "../include/config.h"
+#include "../include/irrigation.h"
+#include "../include/sensor_data.h"
 
 unsigned long mock_millis_val = 0;
 
-// --- System Includes ---
-#include "../include/config.h"
-#include "../include/sensor_data.h"
-#include "../include/irrigation.h"
+SensorData validDryReading() {
+  SensorData data{};
+  data.soilMoisturePercent = SOIL_DRY_THRESHOLD_PERCENT - 10.0f;
+  data.temperatureC = (TEMP_MIN_C + TEMP_MAX_C) / 2.0f;
+  data.humidityPercent = (HUMIDITY_MIN_PERCENT + HUMIDITY_MAX_PERCENT) / 2.0f;
+  data.tankHasWater = true;
+  data.validReading = true;
+  return data;
+}
 
-// --- Test Framework ---
+void testSoilMoistureMapping() {
+  float moisture = -1.0f;
+  TEST_ASSERT_TRUE(mapSoilMoisturePercent(3950, 3950, 1650, moisture));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.0f, moisture);
+  TEST_ASSERT_TRUE(mapSoilMoisturePercent(1650, 3950, 1650, moisture));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 100.0f, moisture);
+  TEST_ASSERT_TRUE(mapSoilMoisturePercent(4095, 3950, 1650, moisture));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.0f, moisture);
+  TEST_ASSERT_TRUE(mapSoilMoisturePercent(0, 3950, 1650, moisture));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 100.0f, moisture);
+  TEST_ASSERT_FALSE(mapSoilMoisturePercent(2000, 1000, 1000, moisture));
+  TEST_ASSERT_FALSE(mapSoilMoisturePercent(4096, 3950, 1650, moisture));
+}
 
-class IrrigationTest {
- private:
-  IrrigationController controller_;
-  SensorData data_;
+void testInvalidReadingHoldsPump() {
+  IrrigationController controller;
+  SensorData data = validDryReading();
+  data.validReading = false;
 
-  IrrigationDecision evaluateWithDebounce() {
-    // Run enough cycles to clear the debounce threshold
-    for (int i = 0; i < DECISION_DEBOUNCE_READINGS; i++) {
-      controller_.evaluate(data_);
-    }
-    return controller_.evaluate(data_);
+  TEST_ASSERT_FALSE(controller.evaluate(data).shouldWater);
+}
+
+void testWetSoilHoldsPump() {
+  IrrigationController controller;
+  SensorData data = validDryReading();
+  data.soilMoisturePercent = SOIL_DRY_THRESHOLD_PERCENT;
+
+  TEST_ASSERT_FALSE(controller.evaluate(data).shouldWater);
+}
+
+void testDryReadingMustPassDebounce() {
+  IrrigationController controller;
+  const SensorData data = validDryReading();
+  mock_millis_val = PUMP_COOLDOWN_MS + 1;
+
+  for (uint8_t i = 1; i < DECISION_DEBOUNCE_READINGS; ++i) {
+    TEST_ASSERT_FALSE(controller.evaluate(data).shouldWater);
   }
+  TEST_ASSERT_TRUE(controller.evaluate(data).shouldWater);
+}
 
-  void resetToPassConditions() {
-    data_.validReading = true;
-    data_.soilMoisturePercent = SOIL_DRY_THRESHOLD_PERCENT - 10.0f; // Dry
-    data_.temperatureC = (TEMP_MAX_C + TEMP_MIN_C) / 2.0f;          // Safe
-    data_.humidityPercent = (HUMIDITY_MAX_PERCENT + HUMIDITY_MIN_PERCENT) / 2.0f; // Safe
-    data_.tankHasWater = true;                                      // Safe
-    mock_millis_val = PUMP_COOLDOWN_MS + 1000;                      // Cooldown expired
+void testUnsafeTemperatureHoldsPump() {
+  IrrigationController controller;
+  SensorData data = validDryReading();
+  data.temperatureC = TEMP_MAX_C + 1.0f;
+  mock_millis_val = PUMP_COOLDOWN_MS + 1;
+
+  for (uint8_t i = 0; i < DECISION_DEBOUNCE_READINGS; ++i) {
+    TEST_ASSERT_FALSE(controller.evaluate(data).shouldWater);
   }
+}
 
-  void assertDecision(const std::string& testName, bool expectedWateringStatus) {
-    const IrrigationDecision decision = evaluateWithDebounce();
-    if (decision.shouldWater == expectedWateringStatus) {
-      std::cout << "[PASS] " << testName << std::endl;
-    } else {
-      std::cerr << "[FAIL] " << testName << " - Expected: " << expectedWateringStatus 
-                << ", Got: " << decision.shouldWater << " (" << decision.reason << ")" << std::endl;
-      assert(false);
-    }
+void testUnsafeHumidityHoldsPump() {
+  IrrigationController controller;
+  SensorData data = validDryReading();
+  data.humidityPercent = HUMIDITY_MIN_PERCENT - 1.0f;
+  mock_millis_val = PUMP_COOLDOWN_MS + 1;
+
+  for (uint8_t i = 0; i < DECISION_DEBOUNCE_READINGS; ++i) {
+    TEST_ASSERT_FALSE(controller.evaluate(data).shouldWater);
   }
+}
 
- public:
-  void runAll() {
-    std::cout << "=========================================\n";
-    std::cout << " Running Irrigation Controller Tests\n";
-    std::cout << "=========================================\n";
+void testEmptyTankHoldsPump() {
+  IrrigationController controller;
+  SensorData data = validDryReading();
+  data.tankHasWater = false;
+  mock_millis_val = PUMP_COOLDOWN_MS + 1;
 
-    // 1. Invalid Reading
-    resetToPassConditions();
-    data_.validReading = false;
-    assertDecision("Stage 1: Invalid Sensor Frame", false);
-
-    // 2. Soil Wet
-    resetToPassConditions();
-    data_.soilMoisturePercent = SOIL_DRY_THRESHOLD_PERCENT + 10.0f;
-    assertDecision("Stage 2: Soil is Wet", false);
-
-    // 3. Temperature Unsafe (Cold)
-    resetToPassConditions();
-    data_.temperatureC = TEMP_MIN_C - 5.0f;
-    assertDecision("Stage 4: Temperature Too Cold", false);
-
-    // 4. Humidity Unsafe (Dry)
-    resetToPassConditions();
-    data_.humidityPercent = HUMIDITY_MIN_PERCENT - 10.0f;
-    assertDecision("Stage 5: Humidity Too Low", false);
-
-    // 5. Tank Empty
-    resetToPassConditions();
-    data_.tankHasWater = false;
-    assertDecision("Stage 6: Tank Empty Interlock", false);
-
-    // 6. Cooldown Active
-    resetToPassConditions();
-    mock_millis_val = 0; 
-    controller_.startPump();
-    mock_millis_val += PUMP_ON_DURATION_MS;
-    controller_.update(); // Stops pump, starts cooldown
-    assertDecision("Stage 7: Cooldown Active", false);
-
-    // 7. All Conditions Met (Happy Path)
-    resetToPassConditions();
-    assertDecision("Happy Path: All Checks Pass", true);
-
-    std::cout << "=========================================\n";
-    std::cout << " All tests passed successfully!\n";
-    std::cout << "=========================================\n";
+  for (uint8_t i = 0; i < DECISION_DEBOUNCE_READINGS; ++i) {
+    TEST_ASSERT_FALSE(controller.evaluate(data).shouldWater);
   }
-};
+}
+
+void testCooldownHoldsPump() {
+  IrrigationController controller;
+  const SensorData data = validDryReading();
+  mock_millis_val = 1;
+  TEST_ASSERT_TRUE(controller.startPump());
+  mock_millis_val += PUMP_ON_DURATION_MS;
+  controller.update();
+
+  TEST_ASSERT_FALSE(controller.evaluate(data).shouldWater);
+}
+
+void testWatchdogStopsAndLocksPump() {
+  IrrigationController controller;
+  mock_millis_val = 1;
+  TEST_ASSERT_TRUE(controller.startPump());
+  mock_millis_val += PUMP_WATCHDOG_MS;
+  controller.update();
+
+  TEST_ASSERT_FALSE(controller.isRunning());
+  TEST_ASSERT_EQUAL(PUMP_WATCHDOG_TRIGGERED, controller.state());
+}
+
+void testAllConditionsAllowWatering() {
+  IrrigationController controller;
+  const SensorData data = validDryReading();
+  mock_millis_val = PUMP_COOLDOWN_MS + 1;
+
+  for (uint8_t i = 1; i < DECISION_DEBOUNCE_READINGS; ++i) {
+    TEST_ASSERT_FALSE(controller.evaluate(data).shouldWater);
+  }
+  TEST_ASSERT_TRUE(controller.evaluate(data).shouldWater);
+}
+
+void setUp() {
+  mock_millis_val = 0;
+}
+
+void tearDown() {}
 
 int main() {
-  IrrigationTest testSuite;
-  testSuite.runAll();
-  return 0;
+  UNITY_BEGIN();
+  RUN_TEST(testSoilMoistureMapping);
+  RUN_TEST(testInvalidReadingHoldsPump);
+  RUN_TEST(testWetSoilHoldsPump);
+  RUN_TEST(testDryReadingMustPassDebounce);
+  RUN_TEST(testUnsafeTemperatureHoldsPump);
+  RUN_TEST(testUnsafeHumidityHoldsPump);
+  RUN_TEST(testEmptyTankHoldsPump);
+  RUN_TEST(testCooldownHoldsPump);
+  RUN_TEST(testWatchdogStopsAndLocksPump);
+  RUN_TEST(testAllConditionsAllowWatering);
+  return UNITY_END();
 }

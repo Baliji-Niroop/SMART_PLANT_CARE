@@ -36,11 +36,36 @@ constexpr unsigned long TELEMETRY_INTERVAL_MS = 3000UL;
 
 constexpr int SERIAL_BAUD_RATE = 115200;
 
-// Wi-Fi and MQTT Telemetry
-constexpr char WIFI_SSID[] = "YOUR_WIFI_SSID";
-constexpr char WIFI_PASS[] = "YOUR_WIFI_PASSWORD";
-constexpr char MQTT_BROKER[] = "broker.hivemq.com";
-constexpr int MQTT_PORT = 1883;
+// Wi-Fi and MQTT values may be supplied by the repository-root .env file.
+#ifndef PLANT_CARE_WIFI_SSID
+#define PLANT_CARE_WIFI_SSID "YOUR_WIFI_SSID"
+#endif
+#ifndef PLANT_CARE_WIFI_PASS
+#define PLANT_CARE_WIFI_PASS "YOUR_WIFI_PASSWORD"
+#endif
+#ifndef PLANT_CARE_MQTT_BROKER
+#define PLANT_CARE_MQTT_BROKER "broker.hivemq.com"
+#endif
+#ifndef PLANT_CARE_MQTT_PORT
+#define PLANT_CARE_MQTT_PORT 1883
+#endif
+
+#ifdef PLANT_CARE_WIFI_SSID_BYTES
+constexpr char WIFI_SSID[] = {PLANT_CARE_WIFI_SSID_BYTES};
+#else
+constexpr char WIFI_SSID[] = PLANT_CARE_WIFI_SSID;
+#endif
+#ifdef PLANT_CARE_WIFI_PASS_BYTES
+constexpr char WIFI_PASS[] = {PLANT_CARE_WIFI_PASS_BYTES};
+#else
+constexpr char WIFI_PASS[] = PLANT_CARE_WIFI_PASS;
+#endif
+#ifdef PLANT_CARE_MQTT_BROKER_BYTES
+constexpr char MQTT_BROKER[] = {PLANT_CARE_MQTT_BROKER_BYTES};
+#else
+constexpr char MQTT_BROKER[] = PLANT_CARE_MQTT_BROKER;
+#endif
+constexpr int MQTT_PORT = PLANT_CARE_MQTT_PORT;
 
 // Relay polarity for physical hardware. Swap if your relay is active-low.
 constexpr uint8_t RELAY_ON = HIGH;

@@ -40,6 +40,10 @@ The mapping logic converts the raw analog reading to a readable percentage (0% t
 The dryness decision threshold is defined in `firmware/include/config.h`:
 - `SOIL_DRY_THRESHOLD_PERCENT = 60` (moisture below this level triggers the pump checks).
 
+Dry and wet calibration references must be distinct values from `0` to `4095`.
+If a stored reference or ADC reading is outside that range, the sensor frame is
+marked invalid and watering is held until the calibration is corrected.
+
 ## 4. Practical Verification Workflow
 
 To verify that your sensor calibration is accurate over time:
