@@ -18,6 +18,7 @@ Notable project changes are recorded here. Entries follow the
 - Clarified serial usage, simulator boundaries, and unverified hardware details.
 - Removed stale screenshots, superseded diagrams, and duplicated hardware,
   firmware, and simulation documentation after checking references.
+- Refreshed the repository structure diagram to match the cleaned tree.
 
 ### Fixed
 - Invalid soil calibration and out-of-range ADC readings now invalidate the

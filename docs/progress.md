@@ -59,6 +59,7 @@ treated as test results.
   hardware/firmware/simulation notes after checking their references.
 - [x] Kept the replacement firmware, hardware, and simulator entry-point
   guides and validated their local links.
+- [x] Regenerated the project structure diagram after the cleanup.
 - [x] Worktree is clean. `main` and `backup/original` remain at the original
   commit; `upgrade/v2` keeps its phase commits separate.
 - [ ] GitHub-hosted CI still needs to run after the branch is pushed.
