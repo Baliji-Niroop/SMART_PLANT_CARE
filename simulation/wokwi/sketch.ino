@@ -2,7 +2,7 @@
 #include <DHTesp.h>
 
 // Simulation-only firmware for local Wokwi validation.
-// Production hardware uses firmware/firmware.ino.
+// Production firmware entry point: firmware/src/main.cpp.
 
 // Simulation pin map
 static const uint8_t PIN_DHT = 4;

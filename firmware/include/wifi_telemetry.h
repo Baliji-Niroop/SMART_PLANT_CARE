@@ -155,7 +155,7 @@ class WifiTelemetry {
   }
 };
 
-// Global instance defined in the main compilation unit (firmware.ino).
+// Global instance defined in the production main.cpp.
 extern WifiTelemetry wifiTelemetry;
 
 #endif // WIFI_TELEMETRY_H

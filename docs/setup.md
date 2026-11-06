@@ -1,116 +1,105 @@
-# Deployment Guide
+# Setup
 
-## 1. Scope
+These steps build and test the production firmware. Building does not require
+physical hardware; uploading and watering do.
 
-This guide covers how to run the project in:
+## Requirements
 
-- local Wokwi simulation
-- physical ESP32 hardware
+- Python 3 and internet access for the first PlatformIO build.
+- A GCC-compatible C++ compiler (`gcc` and `g++`) for native tests. Windows
+  users need MinGW-w64 available on `PATH`.
+- An ESP32 DevKit V1 and USB serial driver only if uploading to a board.
 
-It preserves the current repository workflow and settings.
+## Install PlatformIO
 
-## 2. Prerequisites
+From the repository root:
 
-- VS Code
-- Arduino CLI
-- ESP32 core version `esp32:esp32@3.3.7`
-- Required libraries:
-  - `DHT sensor library for ESPx`
-  - `DHTesp`
+```powershell
+python -m pip install platformio
+```
 
-## 3. Simulation deployment (Wokwi)
+PlatformIO installs the ESP32 platform and declared libraries on the first
+build. The declared firmware libraries are DHT sensor library for ESPx and
+PubSubClient.
 
-### 3.1 Configure Wokwi
+## Optional Wi-Fi and MQTT configuration
 
-Edit `simulation/wokwi/wokwi.toml`:
+1. Copy the sample configuration:
 
-- set `wokwi_license = "YOUR_WOKWI_LICENSE_KEY"`
+   ```powershell
+   Copy-Item .env.example .env
+   ```
 
-### 3.2 Build firmware
+2. Replace the placeholder Wi-Fi SSID and password. Set the MQTT broker and
+   port if you do not want the defaults.
+3. Build the firmware again. `firmware/load_env.py` reads `.env` during the
+   PlatformIO build.
 
-Use one of the following:
+`.env` is ignored by Git. Do not commit it. The values are compiled into the
+firmware image, so do not publish a firmware binary built with private
+credentials. MQTT uses plaintext on the configured port; the current default
+is a public broker and shared topic.
 
-- VS Code task: `Wokwi: Build Firmware`
-- script: `simulation/wokwi/scripts/build-firmware.ps1`
+## Build the production firmware
 
-Expected build artifacts:
+```powershell
+Set-Location firmware
+python -m platformio run -e esp32doit-devkit-v1
+```
 
-- `simulation/wokwi/build/sketch.ino.bin`
-- `simulation/wokwi/build/sketch.ino.elf`
+The output is generated under `firmware/.pio/build/` and is ignored by Git.
 
-### 3.3 Start simulator
+## Run native tests
 
-Use one of the following:
+From `firmware/`:
 
-- VS Code task: `Wokwi: Start Simulator`
-- command palette action if CLI trigger is unavailable
+```powershell
+python -m platformio test -e native
+```
 
-### 3.4 Validate behavior
+The native environment uses Unity and requires `gcc`/`g++`. If PlatformIO says
+one of these commands is not recognized, install a MinGW-w64 toolchain and
+open a new terminal with its `bin` directory on `PATH`.
 
-Run checklist scenarios in [validation.md](validation.md).
+## Upload and open the serial monitor
 
-## 4. Hardware deployment (ESP32)
+Connect the ESP32, verify the physical wiring independently, and run:
 
-### 4.1 Assemble hardware
+```powershell
+python -m platformio run -e esp32doit-devkit-v1 -t upload
+python -m platformio device monitor -b 115200
+```
 
-Follow:
+If upload cannot find a port, list available devices with
+`python -m platformio device list`. Do not connect a pump until the board pins,
+relay polarity, voltage compatibility, power supply, and wiring are confirmed
+for the actual components. The checked-in wiring PNG does not match the
+firmware pins.
 
-- `hardware/wiring/build-guide.md`
-- `hardware/README.md`
+## Optional Wokwi simulation
 
-### 4.2 Confirm production firmware target
+The simulator uses `simulation/wokwi/sketch.ino`, a separate sketch with
+different timing, mapping, and relay polarity. It is not the production
+firmware.
 
-Flash only:
+The repository includes PowerShell build and start helpers under
+`simulation/wokwi/scripts/`. They require Arduino CLI; launching the simulator
+also requires the Wokwi VS Code extension/CLI setup. The current
+`wokwi.toml` contains a placeholder license value. **Wokwi token configuration
+without editing a tracked file is TODO: confirm.** Do not put a real token in a
+committed file.
 
-- `firmware/src/main.cpp`
+## Troubleshooting
 
-Do not flash:
+| Message or symptom | Check |
+|---|---|
+| `platformio` is not recognized | Use `python -m platformio` from the project. |
+| `gcc` or `g++` is not recognized | Install MinGW-w64 and add its `bin` directory to `PATH`; restart the terminal. |
+| ESP32 platform or library download fails | Check internet access, then rerun the build command. |
+| Upload cannot find the board | Check the USB cable, driver, port, and board connection. |
+| Serial monitor is unreadable | Set the monitor speed to 115200 baud. |
+| MQTT stays offline | Check the local `.env`, broker, network access, and configured port. MQTT is optional. |
+| Pump behavior differs from the docs | Check configuration and calibration first; physical hardware behavior has not been verified in this repository. |
 
-- `simulation/wokwi/sketch.ino`
-
-### 4.3 Confirm configuration before flashing
-
-In `firmware/include/config.h`, verify:
-
-- relay polarity: `RELAY_ON`, `RELAY_OFF`
-- tank switch settings: `TANK_SWITCH_PIN_MODE`, `TANK_WATER_PRESENT_LEVEL`
-- thresholds and timings as required for your setup
-
-### 4.4 Post-flash validation
-
-Confirm serial telemetry at 115200 and run these scenarios:
-
-1. Wet soil hold
-2. Dry soil watering
-3. Tank-empty interlock
-4. Cooldown behavior
-5. Watchdog safety behavior
-
-## 5. Build and clean helper scripts
-
-Available scripts in `simulation/wokwi/scripts/`:
-
-- `build-firmware.ps1`: compile and stage simulation firmware artifacts
-- `clean-build.ps1`: remove generated build artifacts and restore `.gitkeep`
-- `start-simulator.ps1`: best-effort simulator start trigger through VS Code
-
-## 6. Expected deployment outputs
-
-Simulation deployment is successful when:
-
-- build artifacts are generated
-- simulator starts with no blocking configuration errors
-- serial logs show expected decision/action transitions
-
-Hardware deployment is successful when:
-
-- firmware boots without reset loops
-- pump remains off at startup
-- watering occurs only under valid safe conditions
-- all safety interlocks remain active
-
-## 7. Known deployment limitations
-
-- Wokwi relay behavior is active-low and differs from common hardware relay defaults.
-- Simulation thresholds and timing are intentionally faster than production values.
-- `start-simulator.ps1` depends on VS Code CLI availability in PATH.
+For calibration steps, see [calibration.md](calibration.md). For exact
+firmware behavior, see [architecture.md](architecture.md).

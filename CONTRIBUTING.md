@@ -12,7 +12,8 @@ This project prioritizes:
 
 - **Consistency over cleverness** — We follow established patterns and naming conventions so the codebase feels cohesive. New contributors shouldn't have to figure out three different styles.
 
-- **Validation over assumption** — Everything is tested. If you claim something works, you show evidence it works. No "seems fine" or "should be okay."
+- **Validation over assumption** — Be clear about what was tested and what
+  was not. Do not present an unrun scenario as a passing result.
 
 Contributions that improve the project without introducing hidden assumptions or breaking established patterns are welcome.
 
@@ -20,7 +21,7 @@ Contributions that improve the project without introducing hidden assumptions or
 
 ## Before You Start
 
-**Take 15 minutes and read these:**
+**Start with these:**
 
 1. [`README.md`](./README.md) — What this system actually does and why
 2. [`docs/architecture.md`](./docs/architecture.md) — How the decision logic works
@@ -33,8 +34,6 @@ Contributions that improve the project without introducing hidden assumptions or
 - **Adding features?** → `docs/validation.md` shows how features are validated
 - **Updating hardware wiring?** → `hardware/README.md` shows pin mappings and electrical design
 - **Working on the simulation?** → `simulation/wokwi/README.md` explains simulation-specific differences
-
-This reading isn't optional. Changes that contradict documented design or introduce undocumented assumptions will be requested to change.
 
 ---
 
@@ -49,7 +48,7 @@ If you're modifying files in `firmware/` or `firmware/include/`, verify all of t
 - Relay and tank switch polarity settings are documented and intentional
 
 **Safety logic stays intact:**
-- The 7-stage decision hierarchy is preserved (or changes are clearly justified)
+- The watering checks remain fail-safe (or changes are clearly justified)
 - Tank interlock and watchdog protections are not bypassed
 - Error handling catches edge cases (sensor disconnected, ADC out of range, etc.)
 
@@ -61,13 +60,14 @@ If you're modifying files in `firmware/` or `firmware/include/`, verify all of t
 
 **Validation:**
 - Build production firmware with `python -m platformio run -e esp32doit-devkit-v1` from `firmware/`.
-- Simulation still builds and runs (`Wokwi: Build Firmware` task)
-- Any behavior changes are reflected in validation scenarios
+- Do not claim Wokwi behavior has been validated unless you ran it and recorded
+  the result.
 
 **Documentation stays synchronized:**
 - If code structure changes, update `firmware/README.md`
 - If logic flow changes, update `docs/architecture.md`
-- If pin mapping changes, update `hardware/README.md`
+- If the firmware pin map changes, update the diagrams and clearly distinguish
+  the code's GPIO assignments from unverified physical wiring.
 
 ---
 
@@ -85,13 +85,14 @@ If you're modifying files in `simulation/wokwi/`:
 - Keep decision logic structure aligned with production where possible
 
 **Build and execution:**
-- Changes work with Wokwi CLI and local execution
-- `wokwi.toml` configuration remains valid
-- Scripts referenced in `README.md` still execute correctly
+- Verify the simulation build with its documented Arduino CLI helper when
+  changing the sketch or build scripts.
+- Keep `wokwi.toml` free of personal credentials.
+- Keep documented helper commands synchronized with the scripts.
 
 **Validation:**
-- Test scenarios in `docs/validation.md` still pass
-- New behavior has corresponding validation steps
+- Add validation steps for changed behavior.
+- Record only scenarios that were actually run.
 - Telemetry output format stays consistent
 
 ---
@@ -106,7 +107,9 @@ Documentation updates are where the project's clarity lives or dies. When updati
 - Timing parameters match across references
 - Relay and switch polarity settings are consistent
 
-Use a text search to verify—if you change "GPIO5" to "GPIO6" somewhere, find all other places it's mentioned.
+Use a text search to find other references when changing configuration. Do not
+present firmware pin assignments as confirmed wiring unless the actual hardware
+has been verified.
 
 **Make narrative sense:**
 - Problem-to-solution should flow logically
@@ -134,14 +137,7 @@ Commits should be clear and purposeful. A good commit message tells someone what
 
 **Good commit message:**
 ```
-Add watchdog timer for pump runtime protection
-
-- Enforces 30-second maximum runtime for safety
-- Emergency stop triggered if runtime exceeded
-- Telemetry reports watchdog activation events
-- Verified in simulation scenarios 4 and 5
-
-Refs: docs/architecture.md#safety-measures
+test: cover soil calibration bounds
 ```
 
 **Bad commit messages:**

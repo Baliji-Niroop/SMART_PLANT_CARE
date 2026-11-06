@@ -1,21 +1,52 @@
-# Progress log
+# Project progress
 
-## Phase 1: Repo foundation and hardware structure ✅ Done
-- The project was organized around the main system areas: firmware, hardware, simulation, docs, and assets.
-- Hardware documentation and the wiring diagram were added to support assembly and troubleshooting.
+This timeline separates the repository's recorded history from validation
+performed during the current upgrade. A feature being present in a commit does
+not by itself mean it was tested on physical hardware.
 
-## Phase 2: Modular firmware and safety logic ✅ Done
-- The ESP32 firmware was split into separate logic modules for sensors, calibration, pump control, and telemetry.
-- Safety rules were added to avoid watering when the soil is not dry, the environment is unsafe, the tank is empty, or the cooldown is active.
+## Repository history
 
-## Phase 3: Calibration and validation workflow ✅ Done
-- Calibration logic was added to store dry and wet soil references in non-volatile memory.
-- Validation docs were added for simulator scenarios and expected behavior.
+The existing Git history records these milestones:
 
-## Phase 4: Documentation and project polish ✅ Done
-- Architecture, deployment, troubleshooting, and hardware notes were expanded into a clearer docs set.
-- The repo README was cleaned up for easier first-time onboarding.
+- `7a1e1ba` — added project progress log and changelog.
+- `cd14791` — rewrote the project README.
+- `6d59d9b` — aligned firmware build configuration with PlatformIO.
+- `7142fa2` — added a placeholder environment example.
 
-## Phase 5: MQTT safety and soil mapping refactor ✅ Done
-- MQTT reconnect logic was made non-blocking to avoid blocking the main loop.
-- Soil mapping logic was made safer and less error-prone during dry/wet calibration.
+Earlier documentation included claims about physical prototypes and simulator
+runs. Those claims have not been independently verified here and are not
+treated as test results.
+
+## Upgrade on `upgrade/v2`
+
+- [x] **Phase 1 — structure:** moved the production entry point into
+  `firmware/src/main.cpp`, updated the PlatformIO source layout, renamed
+  documentation, and added `.editorconfig`.
+  Commit: `9e7fa43`.
+- [x] **Phase 2 — firmware and tests:** validated soil calibration and ADC
+  ranges, loaded optional Wi-Fi/MQTT build values from the root `.env`, removed
+  SSID logging, and repaired the native test setup.
+  Commit: `5c011dc`. Verified: ESP32 PlatformIO build and 10 native tests.
+- [x] **Phase 3 — interface documentation:** clarified the existing serial
+  interface, calibration, MQTT limits, and simulation boundary; no dashboard
+  or new user-facing feature was added.
+  Commit: `dbc77da`.
+- [x] **Phase 4 — diagrams:** added code-derived Mermaid diagrams and SVG/PNG
+  exports, and updated architecture and hardware caveats.
+  Commit: `a94b3d6`.
+- [x] **Phase 5 — documentation:** refreshed the user-facing guides, removed
+  unsupported hardware/test claims, and checked Markdown links and commands.
+  Verified again: ESP32 PlatformIO build succeeded; 10 native tests passed.
+- [ ] **Phase 6 — automation and hygiene:** add only useful CI checks and
+  verify the repository configuration.
+- [ ] **Phase 7 — final verification:** run documented build/tests, audit
+  secrets and stale references, and record final scorecard and remaining
+  confirmation items.
+
+## Known work remaining
+
+- Physical electrical details, exact components, relay polarity, and pump
+  wiring: **TODO: confirm**.
+- Wokwi token configuration that does not expose a credential in tracked
+  files: **TODO: confirm**.
+- A current, genuine simulator or hardware screenshot: not yet captured.

@@ -1,20 +1,15 @@
-# Project Assets
+# Assets
 
-This folder stores diagrams, screenshots, and images for the project. Purely visual stuff—nothing code-related, just things that help explain how the system looks and behaves.
+This folder contains legacy visuals retained for repository history:
 
-## What's Here
+- `diagrams/` contains earlier diagrams. The current code-derived diagrams are
+  under `docs/diagrams/`.
+- `screenshots/validation_scenarios.png` is an old, unverified capture and
+  does not establish that the current firmware or simulator was tested.
 
-**`diagrams/`** — System architecture and wiring diagrams. Visual representations of how components connect and how data flows through the system. These get embedded in the documentation.
+No current physical-hardware or Wokwi screenshot has been verified for this
+upgrade. Do not present the old screenshot as current validation evidence.
 
-**`screenshots/`** — Real captured images showing the system in action. Wokwi simulator screenshots showing the relay state and pump behavior. Serial telemetry output showing what the controller is thinking. Hardware assembly photos if you want to document the build process.
-
-**`demo-images/`** — Portfolio and presentation stuff. Photos of the final working system, close-ups of components, the plant actually being watered. Useful if you're showing this off or using it in documentation.
-
-## How to Add Images
-
-When you add diagrams or photos:
-1. Put them in the right folder (`diagrams/`, `screenshots/`, or `demo-images/`)
-2. Use kebab-case naming (like `system-architecture.svg` not `SystemArchitecture.png`)
-3. When you reference them in markdown docs, use relative paths: `![alt text](../assets/diagrams/your-image.svg)`
-
-The `.gitkeep` files just hold the folder structure—git won't preserve empty folders otherwise.
+When adding a new image, use a descriptive kebab-case name, record how and
+when it was captured, and link it from the relevant documentation. Mermaid
+sources and their current SVG/PNG exports belong in `docs/diagrams/`.

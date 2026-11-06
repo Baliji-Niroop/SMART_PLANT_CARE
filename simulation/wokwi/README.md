@@ -1,73 +1,57 @@
-# Local Wokwi Simulation
+# Wokwi simulation
 
-This folder provides the software-only validation environment for quick behavior testing in VS Code.
+This folder contains a separate simulation sketch, circuit definition, build
+script, and Wokwi configuration. It is not the production firmware. Never
+flash `sketch.ino` to a physical board.
 
-## 1. Folder contents
+## What the simulation models
 
-- `diagram.json`: Wokwi circuit definition
-- `sketch.ino`: simulation firmware (single-file)
-- `wokwi.toml`: firmware/ELF paths and Wokwi license key
-- `libraries.txt`: required Arduino libraries
-- `scripts/`: build, clean, and simulator-start helper scripts
-- `build/`: generated build outputs
+The sketch reads soil ADC, DHT22, and tank-switch values and drives a relay
+indicator. The sketch source defines these simulation settings:
 
-## 2. What simulation models
+- Pins: DHT22 GPIO 4, soil ADC GPIO 34, tank input GPIO 5, relay GPIO 18.
+- Linear ADC mapping from `0..4095` to `0..100%`.
+- Dry threshold: 35%.
+- Environment bounds: 15–40 °C and 30–80% humidity.
+- Active-low relay output.
+- Normal run: 6 seconds; watchdog: 10 seconds; cooldown: 15 seconds.
+- Loop interval: 1 second.
 
-- DHT22 temperature and humidity input
-- soil moisture analog input
-- tank switch state input
-- relay output used as pump indicator
-- serial telemetry at 115200 baud
+These settings intentionally differ from production. They are code defaults,
+not evidence that the circuit has been tested.
 
-## 3. Simulation boundary
+## Build
 
-Use this file only for simulation:
+The PowerShell helper requires Arduino CLI and compiles the sketch:
 
-- `simulation/wokwi/sketch.ino`
+```powershell
+.\scripts\build-firmware.ps1
+```
 
-Use this file for physical hardware:
+To let the helper install the configured ESP32 core and Arduino libraries:
 
-- `firmware/src/main.cpp`
+```powershell
+.\scripts\build-firmware.ps1 -Bootstrap
+```
 
-Do not flash the simulation sketch to real hardware.
+Build outputs go under `build/` and are generated files. The helper uses
+Arduino CLI and the ESP32 core; see the script for its specific version and
+library installation behavior.
 
-## 4. Intentional simulation differences
+## Start the simulator
 
-These differences are expected and already implemented:
+The start helper attempts to invoke the Wokwi VS Code command. If that is not
+available, open the folder in VS Code and invoke the Wokwi simulator command
+manually. Wokwi extension/CLI setup and credential configuration are not
+verified here.
 
-1. relay control is active-low in simulation (`LOW = ON`)
-2. moisture mapping is linear (`0..4095 -> 0..100`)
-3. production firmware uses calibrated mapping (`3950..1650 -> 0..100`)
-4. simulation dry threshold is lower (`35%`) than production (`60%`)
-5. simulation cooldown is shorter for faster demos (`15000 ms` vs production `60000 ms`)
-6. simulation enforces the same temperature and humidity safety window as production (`15..40 C`, `30..80%`)
+`wokwi.toml` contains a placeholder token. The supported way to provide a
+private Wokwi token without modifying a tracked file is **TODO: confirm**.
+Do not commit a real token.
 
-## 5. Build workflow
+## Validation status
 
-1. Install Arduino CLI and ensure it is available in PATH.
-2. Install dependencies listed in `libraries.txt`.
-3. Set `wokwi_license` in `wokwi.toml`.
-4. Run VS Code task `Wokwi: Build Firmware` or run `scripts/build-firmware.ps1`.
-
-Expected outputs:
-
-- `build/sketch.ino.bin`
-- `build/sketch.ino.elf`
-
-## 6. Start workflow
-
-1. Build simulation firmware.
-2. Run VS Code task `Wokwi: Start Simulator`.
-3. Open serial monitor and observe telemetry.
-
-## 7. Validation workflow
-
-After startup, validate:
-
-- wet-soil hold behavior
-- dry-soil watering behavior
-- tank-empty interlock behavior
-- environment safety hold behavior
-- cooldown behavior
-
-Use `../../docs/validation.md` for the formal scenario checklist.
+The simulator has not been run and captured as part of this upgrade. Use
+[validation.md](../../docs/validation.md) to record actual outcomes. Passing
+simulation scenarios would not prove the production firmware or physical
+hardware is safe.

@@ -1,178 +1,250 @@
 # ESP32 Smart Plant Care
 
-![PlatformIO](https://img.shields.io/badge/PlatformIO-ESP32-000000?logo=platformio&logoColor=white)
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
-![Status](https://img.shields.io/badge/status-simulation%20%2B%20firmware-blue)
+**A small ESP32 controller that checks plant and tank conditions before it runs a pump.**
 
-A small ESP32-based irrigation controller for keeping plants healthy without overwatering them.
+[![PlatformIO](https://img.shields.io/badge/build-PlatformIO-orange?logo=platformio)](https://platformio.org/)
+[![Language](https://img.shields.io/badge/language-C%2B%2B11-blue)](https://isocpp.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-## Demo
+## Project overview
 
-![Validation screenshot](assets/screenshots/validation_scenarios.png)
+![Code-derived system architecture](docs/diagrams/system-architecture.svg)
 
-> Demo note: the project includes a validation screenshot in assets/screenshots; a real hardware photo can be added later if you want to show the installed system.
+> This is a generated architecture diagram, not a photograph or a claim of
+> working physical hardware. No current hardware demo screenshot is verified.
 
-## Why I built it
+## What it is and why I built it
 
-Plants are easy to forget. This project keeps the watering decision simple and safe: it checks the soil, the environment, and the tank before turning on the pump.
+This project contains production firmware for an ESP32 plant-watering
+controller and a separate Wokwi simulation. I built it to explore a simple,
+fail-safe watering decision: read the sensors, check the conditions, and keep
+the pump off when a required check fails.
+
+The repository does not contain a web dashboard, light sensor, database, or
+machine-learning model.
 
 ## Features
 
-- Reads soil moisture, temperature, humidity, and tank level.
-- Blocks watering when sensor data is invalid or the environment is unsafe.
-- Prevents rapid restart by using a cooldown period after each pump cycle.
-- Stops the pump if it runs too long or if the tank is empty.
-- Reports status through the serial monitor and optional MQTT/Wi-Fi telemetry.
-- Includes a Wokwi simulation for safe testing before hardware use.
+- Reads soil moisture, temperature, humidity, and tank-switch state.
+- Stores dry and wet soil calibration references in ESP32 non-volatile storage.
+- Requires a valid sensor frame, dry readings, safe environment, water in the
+  tank, and an expired cooldown before starting the pump.
+- Stops a normal pump cycle after its configured run duration and has a
+  separate watchdog limit.
+- Reports state to the serial monitor at 115200 baud.
+- Can publish optional Wi-Fi/MQTT telemetry. MQTT `PUMP_ON` messages are only
+  logged; they do not control the pump.
+- Includes a separate, simplified Wokwi sketch for software-only exploration.
 
 ## Tech stack
 
-| Area | Details |
+| Area | Technology |
 |---|---|
-| Controller | ESP32 DevKit V1 |
-| Firmware | Arduino framework via PlatformIO |
-| Sensors | Capacitive soil sensor, DHT22, float switch |
-| Communication | Wi-Fi + PubSubClient for MQTT |
-| Simulation | Wokwi |
-| Testing | PlatformIO native tests |
+| Controller | ESP32 DevKit V1 (PlatformIO board target) |
+| Firmware | C++11, Arduino framework, PlatformIO |
+| Sensor library | DHT sensor library for ESPx |
+| Optional telemetry | Wi-Fi and PubSubClient for MQTT |
+| Calibration storage | ESP32 Preferences (NVS) |
+| Tests | PlatformIO native environment and Unity |
+| Simulation | Wokwi project and Arduino CLI helper scripts |
+
+## Architecture overview
+
+1. The firmware samples the soil ADC, DHT22, and debounced tank switch.
+2. Soil ADC values are mapped using stored dry/wet references; invalid
+   calibration makes the frame invalid.
+3. The irrigation controller checks soil dryness, three consecutive dry
+   readings, temperature and humidity limits, tank state, and cooldown.
+4. The relay is controlled by a timed pump cycle, watchdog, and state machine.
+5. Status is printed to serial; optional MQTT publishes telemetry. Wokwi is a
+   separate implementation, not a hardware test.
+
+```mermaid
+flowchart LR
+    soil["Soil sensor"] --> sensors["Sensors"]
+    dht["DHT22"] --> sensors
+    tank["Tank switch"] --> sensors
+    calibration["Calibration in ESP32 NVS"] --> sensors
+    sensors --> data["SensorData"]
+    data --> logic["IrrigationController"]
+    logic --> relay["Relay output"]
+    relay --> pump["Pump"]
+    data --> serial["Serial telemetry"]
+    logic --> serial
+    logic -. optional .-> mqtt["MQTT telemetry"]
+```
+
+Editable Mermaid source and exported [SVG](docs/diagrams/system-architecture.svg)
+and [PNG](docs/diagrams/system-architecture.png) are available. The other
+code-derived views are the [data flow](docs/diagrams/data-flow.svg),
+[main sequence](docs/diagrams/main-sequence.svg),
+[irrigation state machine](docs/diagrams/irrigation-state-machine.svg),
+[project structure](docs/diagrams/project-structure.svg), and
+[GPIO map](docs/diagrams/gpio-map.svg). See [architecture.md](docs/architecture.md)
+for details.
 
 ## Project structure
 
 ```text
 plant-care/
-├── README.md                     # Project overview and setup guide
-├── LICENSE                       # MIT license
-├── .gitignore                    # Local build and editor exclusions
-├── CONTRIBUTING.md               # Contribution notes
-├── docs/                        # Architecture, hardware, calibration, troubleshooting
-│   ├── README.md
-│   ├── progress.md               # Build timeline and milestones
-│   ├── architecture.md
-│   ├── calibration.md
-│   ├── validation.md
-│   └── troubleshooting.md
-├── firmware/                     # Production ESP32 firmware and tests
-│   ├── src/main.cpp
-│   ├── platformio.ini
-│   ├── include/
-│   └── test/
-├── hardware/                    # Components, wiring diagrams, and build notes
-│   ├── components/
-│   └── wiring/
-├── simulation/                   # Wokwi simulator files
-│   ├── README.md
-│   └── wokwi/
-├── assets/                       # Diagrams and screenshots used in docs
-│   ├── diagrams/
-│   └── screenshots/
-└── .vscode/                      # Local editor tasks
+├── firmware/
+│   ├── src/main.cpp             # Production firmware entry point
+│   ├── include/                 # Sensor, calibration, control, and telemetry modules
+│   ├── test/                    # Native irrigation and mapping tests
+│   ├── platformio.ini           # Build and test environments
+│   └── load_env.py              # Reads local build settings from .env
+├── simulation/wokwi/            # Separate Wokwi sketch and circuit
+├── hardware/                    # Component notes and unverified wiring references
+├── docs/                         # Setup, usage, validation, and architecture
+│   └── diagrams/                # Mermaid sources and generated SVG/PNG copies
+├── assets/                       # Existing images and legacy diagrams
+├── .env.example                  # Fake values for optional compile-time settings
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── LICENSE
+└── README.md
 ```
 
-## How it works
-
-```mermaid
-flowchart TD
-A[Read soil, temperature, humidity, tank state] --> B{Sensors valid?}
-B -- No --> C[Hold and report fault]
-B -- Yes --> D{Soil dry enough?}
-D -- No --> E[Hold]
-D -- Yes --> F{Environment safe?}
-F -- No --> G[Hold]
-F -- Yes --> H{Tank has water?}
-H -- No --> I[Hold]
-H -- Yes --> J{Cooldown finished?}
-J -- No --> K[Hold]
-J -- Yes --> L[Start pump]
-L --> M[Pump runs for set time]
-M --> N[Cooldown starts]
-```
-
-The controller checks the plant state and safety rules before watering. If one rule fails, the pump stays off.
-
-## Getting started
+## Quick start
 
 ### Prerequisites
 
-- Python 3
-- PlatformIO CLI
-- ESP32 board support for PlatformIO
-- For the native test target on Windows: a C/C++ toolchain such as MinGW/MSYS2 or Visual Studio Build Tools
-- Optional: Wokwi account and CLI for simulation testing
+- Python 3 and a working internet connection for PlatformIO's first build.
+- A C++ compiler for native tests. PlatformIO's native environment expects
+  `gcc` and `g++`; on Windows, install a MinGW-w64 distribution and add its
+  `bin` folder to `PATH`.
+- For uploading: an ESP32 board and its USB serial driver.
 
-### Install
+### Install, build, and test
 
-```bash
-git clone https://github.com/Baliji-Niroop/plant-care.git
-cd plant-care
+From the repository root, install PlatformIO:
+
+```powershell
 python -m pip install platformio
 ```
 
-### Build the native test target
+Build the production firmware:
 
-```bash
-cd firmware
-python -m platformio test -e native
-```
-
-### Build the ESP32 firmware
-
-```bash
-cd firmware
+```powershell
+Set-Location firmware
 python -m platformio run -e esp32doit-devkit-v1
 ```
 
-### Upload to hardware
+If an ESP32 is connected and its electrical setup has been verified, upload
+with:
 
-```bash
-cd firmware
+```powershell
 python -m platformio run -e esp32doit-devkit-v1 -t upload
 ```
 
+Run the native tests:
+
+```powershell
+python -m platformio test -e native
+```
+
+PlatformIO downloads the board platform and libraries on the first build.
+For Windows toolchain setup, optional MQTT configuration, and troubleshooting,
+see [setup.md](docs/setup.md).
+
 ## Usage
 
-Use the serial monitor at 115200 baud while the device runs:
+To open the serial monitor after connecting the ESP32:
 
-```bash
-cd firmware
+```powershell
+Set-Location firmware
 python -m platformio device monitor -b 115200
 ```
 
-Expected output includes messages such as:
+At startup, the serial monitor displays a 10-second calibration prompt. Send
+`D` to store the current soil reading as the dry reference, or `W` for the wet
+reference. If neither is sent, saved or default values are used. See the
+[calibration guide](docs/calibration.md) before relying on those defaults.
+
+A periodic status report has this shape; the measurement values and decision
+reason depend on the connected sensors:
 
 ```text
-ESP32 Smart Plant Irrigation
-System ready. Monitoring started.
-[init] Production firmware online
+========== SYSTEM STATUS ==========
+Uptime: <seconds>s
+--- Sensor Snapshot ---
+Reading: valid
+Soil: <value>% [dry or ok]
+Temp: <value> C
+Humidity: <value> %
+Tank: <available or empty>
+--- Decision ---
+Action: <WATER NOW or HOLD>
+Reason: <decision reason>
+Mode: <monitoring, watering, cooldown, or error>
+Pump: <off, running, or watchdog lock>
 ```
 
-If the sensor values are valid and the soil is dry, the controller may print a pump-start event and then move into cooldown.
+For step-by-step serial and simulation instructions, see
+[usage.md](docs/usage.md). The simulator uses different timing and relay
+polarity from production. Do not flash the simulation sketch to a physical
+board.
 
-## Project status
+## Configuration
 
-- [x] Firmware reads soil moisture, temperature, and humidity.
-- [x] Tank-empty safety check is in place.
-- [x] Pump start, cooldown, and watchdog logic exist.
-- [x] Serial telemetry is implemented.
-- [x] MQTT/Wi-Fi telemetry is available as an optional feature.
-- [x] Wokwi simulation and validation notes are included.
-- [x] Documentation and diagrams are in the repo.
-- [ ] Real-world field deployment has not been recorded in this repo.
-- [ ] No live hardware dashboard is included in the project.
+| Key in `.env` | Default | Purpose |
+|---|---|---|
+| `WIFI_SSID` | `YOUR_WIFI_SSID` | Enables the optional Wi-Fi connection when changed. |
+| `WIFI_PASS` | `YOUR_WIFI_PASSWORD` | Wi-Fi password. |
+| `MQTT_BROKER` | `broker.hivemq.com` | MQTT broker hostname. |
+| `MQTT_PORT` | `1883` | MQTT broker port; must be between 1 and 65535. |
 
-## Future improvements
+Copy `.env.example` to `.env` at the repository root. PlatformIO reads it at
+build time; the values are compiled into the firmware image. `.env` is ignored
+by Git. The default MQTT connection is unencrypted and uses a public broker;
+do not send private telemetry through it.
 
-- Improve real-plant calibration notes with measured examples.
-- Add a simple dashboard for live telemetry.
-- Document full hardware assembly and testing steps for beginners.
+Pin assignments, calibration defaults, thresholds, and timing are in
+[`config.h`](firmware/include/config.h). Verify electrical details and
+calibration for the actual hardware before use.
 
-## Author
+## Testing
 
-Baliji Niroop  
-GitHub: https://github.com/Baliji-Niroop  
-Email: niroop.2015@gmail.com
+Run the native test suite from `firmware/`:
+
+```powershell
+python -m platformio test -e native
+```
+
+It covers soil mapping, invalid frames, debounce, environment limits, tank
+interlock, cooldown, watchdog behavior, and the watering path. It does not
+validate sensor hardware, wiring, pump behavior, or the Wokwi sketch. See the
+[validation checklist](docs/validation.md).
+
+## Progress
+
+- [x] Production ESP32 firmware builds with PlatformIO.
+- [x] Ten native tests pass in the development environment.
+- [x] Code-derived Mermaid diagrams are in `docs/diagrams/`.
+- [ ] Confirm component models, electrical wiring, relay polarity, and power
+  requirements against the actual hardware.
+- [ ] Run and record Wokwi validation using the current simulator setup.
+- [ ] Capture a genuine hardware or simulator screenshot.
+
+## Roadmap
+
+- Verify the electrical design and replace the unverified wiring illustration.
+- Run the documented Wokwi scenarios and record reproducible evidence.
+- Review MQTT security and deployment configuration before using real telemetry.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the build, test, and review steps.
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
-[Progress log](docs/progress.md) | [Changelog](CHANGELOG.md)
+## Author
+
+Baliji Niroop
+
+[GitHub](https://github.com/Baliji-Niroop) ·
+[Email](mailto:niroop.2015@gmail.com)
+
+[Progress](docs/progress.md) · [Changelog](CHANGELOG.md)

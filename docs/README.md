@@ -1,20 +1,19 @@
-# Documentation Index
+# Documentation index
 
-All the docs live here, organized by what they help you do. Most people start with the root README, but depending on what you're working on, you might jump straight to architecture if you want to understand the decision logic, or deployment if you want to get something running.
+Start with the [project README](../README.md). These guides describe current
+firmware behavior and identify hardware or simulation details that still need
+verification.
 
-## System Documentation
+- [Architecture](architecture.md): data flow, controller, states, and limits.
+- [Setup](setup.md): PlatformIO install, build, tests, and upload.
+- [Usage](usage.md): serial interface, calibration, and optional MQTT.
+- [Calibration](calibration.md): soil ADC references and validation.
+- [Firmware](firmware.md): source modules and build commands.
+- [Hardware notes](hardware.md): GPIO defaults and unverified physical design.
+- [Validation](validation.md): automated checks and manual tests still needed.
+- [Troubleshooting](troubleshooting.md): build, sensor, and controller checks.
+- [Progress](progress.md): repository history, upgrade commits, and remaining work.
+- [Diagrams](diagrams/): editable Mermaid sources and exported previews.
 
-This folder contains the complete, detailed documentation for the ESP32 Smart Plant Care system. Read these files in order to fully understand, deploy, and maintain the project.
-
-- `architecture.md`: Complete system design, data flow, and technical details
-- `hardware.md`: Hardware requirements and wiring overview
-- `firmware.md`: Software structure and build commands
-- `calibration.md`: Sensor calibration procedure and thresholds
-- `setup.md`: Step-by-step deployment procedures
-- `validation.md`: Test cases, scenarios, and expected output
-- `troubleshooting.md`: Troubleshooting and resolution guides
-
-### Quick Links
-- **I want to understand how it works:** Start with `architecture.md`
-- **I want to build the hardware:** Start with `hardware.md` and check `hardware/wiring/build-guide.md`, then come back to `troubleshooting.md` if something doesn't work.
-- **I want to test it without building:** Check `simulation/wokwi/README.md` and run the scenarios in `validation.md`.
+The physical wiring is not verified. See the [hardware notes](../hardware/README.md)
+before attempting any assembly.

@@ -1,8 +1,22 @@
 # Changelog
 
+## 2026-11-06
+
+### Changed
+- Moved the production firmware entry point to `firmware/src/main.cpp`.
+- Validated soil calibration and ADC input before using a frame for watering.
+- Read optional Wi-Fi and MQTT build settings from a local root `.env` file.
+- Clarified serial usage, simulator boundaries, and unverified hardware details.
+
+### Added
+- Six code-derived Mermaid diagrams with SVG and PNG exports.
+- Native irrigation tests; the current development run passed 10 tests.
+- `.editorconfig` and updated setup and architecture documentation.
+
 ## 2026-05-24
-- Refactor: added non-blocking MQTT reconnect logic and safer soil mapping.
-- Updated project docs to reflect the latest firmware changes.
+- The repository history records non-blocking MQTT reconnect logic and a soil
+  mapping change. This entry describes the historical change; it is not a
+  hardware validation result.
 
 ## 2026-04-28
 - Added cleaner documentation structure and a clearer project quickstart.

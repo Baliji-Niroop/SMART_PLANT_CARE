@@ -1,73 +1,45 @@
-# Calibration Guide
+# Soil sensor calibration
 
-## 1. Purpose
+Production firmware maps the soil ADC reading to a moisture percentage using
+dry and wet reference values. It stores those references in ESP32 non-volatile
+storage (NVS). Calibration values depend on the actual sensor and setup; the
+repository defaults are not measured for your installation.
 
-This document defines how soil moisture sensor calibration works in the ESP32 Smart Plant Care System, explaining the non-volatile storage (NVS) runtime calibration process, and how to verify and update references.
+## Startup calibration
 
-## 2. Interactive Runtime Calibration (NVS)
+At startup the firmware opens a 10-second serial calibration window. The
+serial monitor uses 115200 baud.
 
-Unlike basic hobbyist projects that hardcode sensor values, this firmware features an **interactive, runtime calibration system** via PlatformIO/Arduino Serial Monitor. 
+1. Connect the ESP32 and open the serial monitor.
+2. During the calibration window, send `D` to save the current soil ADC value
+   as the dry reference, or `W` to save it as the wet reference.
+3. Use a consistent dry condition and a representative wet-soil condition for
+   the sensor. Do not assume that a reading in air or submerged in water
+   represents the soil conditions you intend to measure.
+4. Confirm the saved values and resulting moisture readings in serial output.
 
-During the first 10 seconds of startup, the system opens a calibration window. It checks ESP32 non-volatile storage (NVS) under the namespace `"plantcare"` for custom values. If none are found, it falls back to the default factory values:
+The default references in `firmware/include/calibration.h` are dry `3950` and
+wet `1650`. These values are examples in the code, not verified measurements
+for a particular sensor.
 
-- **Default Dry Reference:** `3950` (measured in dry air)
-- **Default Wet Reference:** `1650` (measured in saturated soil)
+## Validation and failures
 
-### How to Calibrate Your Sensor:
-1. Connect the ESP32 to your PC and open the Serial Monitor (Baud: `115200`).
-2. Press the **EN/RST** button on the ESP32 to reset the board.
-3. You will see a 10-second prompt:
-   ```text
-   =========================================
-    Calibration Mode Active (10 seconds)    
-   =========================================
-    -> Send 'D' via Serial to save current reading as DRY reference.
-    -> Send 'W' via Serial to save current reading as WET reference.
-    [Current Status] DRY: 3950, WET: 1650
-   ```
-4. **Calibrate Dry:** Keep the capacitive sensor in dry air, type `D` (or `d`) in the serial input, and press Enter. The current raw analog reading will be written to NVS as the new dry reference.
-5. **Calibrate Wet:** Insert the sensor up to the indicator line into fully saturated soil (or a cup of water), type `W` (or `w`) in the serial input, and press Enter. This will write the reading to NVS as the wet reference.
-6. The window will close after 10 seconds, and the ESP32 will boot into normal monitoring using your newly saved calibration.
+The raw ADC value and both references must be in the range `0..4095`, and the
+two references must differ. If they do not, the conversion fails and the
+sensor frame is marked invalid, so a new watering cycle is not started.
 
-## 3. Moisture Conversion Behavior
+The conversion clamps results to `0..100%`. With the default references,
+values near the dry reference map toward 0%; values near the wet reference map
+toward 100%. The production dry threshold is 60%, and the controller requires
+three consecutive dry frames before considering a watering decision.
 
-The mapping logic converts the raw analog reading to a readable percentage (0% to 100% moisture) using the calibrated references:
+Check calibration with the serial output as the sensor is placed in known
+conditions for your setup. Do not rely on a software test as evidence of
+physical sensor accuracy. For the decision rules and limitations, see
+[architecture.md](architecture.md) and [validation.md](validation.md).
 
-- Raw readings near the **dry reference** map toward `0%`.
-- Raw readings near the **wet reference** map toward `100%`.
-- The calculated value is constrained between `0.0f` and `100.0f` to prevent math underflows/overflows.
+## Wokwi difference
 
-The dryness decision threshold is defined in `firmware/include/config.h`:
-- `SOIL_DRY_THRESHOLD_PERCENT = 60` (moisture below this level triggers the pump checks).
-
-Dry and wet calibration references must be distinct values from `0` to `4095`.
-If a stored reference or ADC reading is outside that range, the sensor frame is
-marked invalid and watering is held until the calibration is corrected.
-
-## 4. Practical Verification Workflow
-
-To verify that your sensor calibration is accurate over time:
-1. Hold the sensor in open air; the serial telemetry should output `moisture_pct=0.0`.
-2. Fully submerge the active sensing area in water/wet soil; the serial telemetry should output `moisture_pct=100.0`.
-3. If the telemetry reads significantly different (e.g., negative values or values capped at 0/100 too early), repeat the **Interactive Runtime Calibration** workflow above.
-
-## 5. Validation Checks
-
-After calibrating, confirm the following behaviors:
-- **Wet Soil:** Insert probe into wet soil. Verify that telemetry shows pump status is `OFF` and the decision status is `Soil moisture is fine`.
-- **Dry Soil:** Pull probe out into dry air. Verify that pump starts (if tank has water and cooldown has elapsed).
-- **Empty Tank:** With dry soil, lift the float switch (empty state). Verify the pump turns off immediately and decision changes to `Tank is empty`.
-
-Refer to [validation.md](validation.md) for step-by-step validation procedures.
-
-## 6. Simulation vs. Production Note
-
-* **Simulation (`simulation/wokwi/sketch.ino`):** Uses a simplified linear mapping (`0-4095` maps to `0-100%`) with a lower threshold (`35%`) to make browser testing rapid. It does not utilize NVS.
-* **Production (`firmware/src/main.cpp`):** Uses the calibrated NVS-backed mapping described above.
-
-## 7. Related Configuration Parameters
-
-Configurable limits affecting calibration and sensitivity are located in `firmware/include/config.h`:
-- `SOIL_DRY_THRESHOLD_PERCENT`
-- `DECISION_DEBOUNCE_READINGS`
-- `SENSOR_READ_INTERVAL_MS`
+`simulation/wokwi/sketch.ino` uses a linear `0..4095` mapping and a 35%
+threshold. It does not use the production calibration storage. Simulator
+readings therefore do not verify production calibration.

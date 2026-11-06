@@ -1,167 +1,58 @@
-# Simulation Validation Checklist
+# Validation
 
-This checklist validates Wokwi simulation behavior for `simulation/wokwi/sketch.ino`.
+This page distinguishes automated checks from manual checks that still need to
+be run. The native tests exercise controller logic; they do not prove that
+physical sensors, wiring, pump, or Wokwi behavior work.
 
-It does not validate physical hardware behavior from `firmware/src/main.cpp`.
+## Automated checks
 
-## Scope and expected context
+Run these commands from `firmware/`:
 
-Before running scenarios:
-
-1. Build simulation firmware successfully.
-2. Start Wokwi simulator.
-3. Open serial monitor at 115200 baud.
-
-## Simulation notes (intentional differences)
-
-- relay behavior is active-low in simulation
-- soil mapping is linear (`0..4095 -> 0..100`)
-- production firmware uses calibrated mapping (`3950..1650 -> 0..100`)
-- simulation dry threshold is lower for faster demo cycles
-
-## Scenario checklist
-
-- [x] Wet-soil hold
-- [x] Dry-soil watering
-- [x] Tank-empty interlock
-- [x] Environment safety hold
-- [x] System overview capture
-- [x] Cooldown behavior
-
-## 1. Wet-soil hold
-
-Objective: pump remains OFF when soil is not dry.
-
-Expected serial pattern:
-
-```text
-soil_raw=4095
-moisture_pct=100
-pump=OFF
-decision=hold_soil_ok
+```powershell
+python -m platformio run -e esp32doit-devkit-v1
+python -m platformio test -e native
 ```
 
-Pass criteria:
+In the current development environment, the ESP32 build succeeds and the
+native suite reports 10 passing tests. The native coverage includes soil
+mapping, invalid calibration, sensor-frame handling, tank debounce, safe
+environment checks, tank interlock, cooldown, watchdog behavior, and the
+watering path.
 
-- pump stays OFF over repeated loops
-- decision remains `hold_soil_ok` when tank is available
+## Manual checks — not yet recorded
 
-## 2. Dry-soil watering
+Do not treat the following as passed until a dated run and its evidence are
+added. Confirm electrical design and relay polarity before connecting a pump.
 
-Objective: pump turns ON when soil is dry and tank is available.
+### Production board
 
-Steps:
+- [ ] Confirm the actual board, sensor models, pin wiring, power rails, and
+  relay polarity.
+- [ ] Verify serial output at 115200 baud with valid sensor readings.
+- [ ] Verify dry and wet calibration using the actual soil sensor and setup.
+- [ ] Verify wet-soil hold, valid dry-soil decision, empty-tank hold, and
+  environment-limit holds without a pump load first.
+- [ ] Verify pump run duration, watchdog, and cooldown only with a reviewed,
+  electrically safe setup.
+- [ ] Record the board, firmware revision, configuration, date, and observed
+  results. Avoid publishing Wi-Fi credentials or other secrets in evidence.
 
-1. Lower soil input until moisture drops below threshold.
-2. Observe decision and pump fields.
+### Wokwi simulator
 
-Expected serial pattern:
+The Wokwi sketch is a separate implementation. It uses a 35% moisture
+threshold, linear `0..4095` mapping, active-low relay output, 6-second normal
+run, 10-second watchdog, 15-second cooldown, and a 1-second loop interval.
+These differ from production settings. The simulator run has not been
+independently verified during this upgrade.
 
-```text
-decision=watering_start
-pump=ON
-```
+- [ ] Build and launch the current Wokwi project using its documented local
+  toolchain.
+- [ ] Observe wet-soil hold and dry-soil watering.
+- [ ] Observe tank-empty and unsafe-environment holds.
+- [ ] Observe normal stop, cooldown, and watchdog behavior.
+- [ ] Save genuine simulator evidence and note tool/version details.
 
-Pass criteria:
+## Evidence policy
 
-- watering start appears in logs
-- pump status transitions to ON
-
-## 3. Tank-empty interlock
-
-Objective: tank-empty state blocks watering even under dry soil.
-
-Steps:
-
-1. Keep dry-soil condition active.
-2. Set tank switch to empty.
-3. Observe decision and pump fields.
-
-Expected serial pattern:
-
-```text
-decision=hold_tank_empty
-pump=OFF
-```
-
-Pass criteria:
-
-- watering does not start
-- decision remains `hold_tank_empty` while tank is empty
-
-## 4. Environment safety hold
-
-Objective: out-of-range temperature or humidity blocks watering even when soil is dry and tank is available.
-
-Steps:
-
-1. Keep dry-soil condition active.
-2. Keep tank switch in the water-available state.
-3. Set temperature below `15 C`, above `40 C`, or humidity outside `30..80%`.
-4. Observe decision and pump fields.
-
-Expected serial pattern:
-
-```text
-decision=hold_env_unsafe
-pump=OFF
-```
-
-Pass criteria:
-
-- watering does not start
-- decision remains `hold_env_unsafe` while the environment is out of range
-
-## 5. System overview capture
-
-Objective: capture one clean full-system evidence image.
-
-Steps:
-
-1. Reset to stable simulator state.
-2. Keep circuit and serial monitor visible.
-3. Capture a screenshot with readable telemetry.
-
-## 6. Cooldown behavior
-
-Objective: verify cooldown prevents immediate retrigger.
-
-Expected sequence:
-
-```text
-ACTION: watering_start
-ACTION: watering_stop -> cooldown_start
-ACTION: cooldown_end
-```
-
-Pass criteria:
-
-- no immediate restart during active cooldown
-- restart allowed only after `cooldown_end`
-
-## Evidence to archive
-
-Required:
-
-- completed checklist
-- serial excerpt for watering start
-- serial excerpt for tank-empty hold
-
-Recommended:
-
-- serial excerpt showing full cooldown sequence
-- one full simulator screenshot
-
-## Latest recorded run
-
-Date: 2026-04-09
-
-- clean build: PASS
-- firmware build: PASS
-- simulator start trigger: PASS
-
-Reference notes:
-
-- firmware size: 292624 bytes (22%)
-- global memory: 22252 bytes (6%)
-- ESP32 BT pragma messages are informational
+Do not mark a scenario complete based on source code, an old screenshot, or an
+expected output example. Record only actions that were actually performed.

@@ -88,7 +88,7 @@ class Calibration {
   }
 };
 
-// Global instance defined in the main compilation unit (firmware.ino).
+// Global instance defined in the production main.cpp.
 extern Calibration calibration;
 
 #endif // CALIBRATION_H
