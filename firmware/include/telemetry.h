@@ -1,7 +1,11 @@
 #ifndef TELEMETRY_H
 #define TELEMETRY_H
 
+#ifdef UNIT_TEST
+#include "../test/test_stubs.h"
+#else
 #include <Arduino.h>
+#endif
 #include "config.h"
 #include "sensors.h"
 #include "irrigation.h"

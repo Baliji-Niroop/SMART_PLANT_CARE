@@ -6,24 +6,13 @@
  * This can be run natively (e.g., via PlatformIO native env or g++).
  */
 
+#define UNIT_TEST 1
+
 #include <iostream>
 #include <cassert>
 #include <string>
 
-// --- Arduino Core Mocks ---
-#define HIGH 1
-#define LOW 0
-#define INPUT 0
-#define OUTPUT 1
-#define INPUT_PULLUP 2
-#define String std::string
-
 unsigned long mock_millis_val = 0;
-unsigned long millis() {
-    return mock_millis_val;
-}
-void pinMode(uint8_t pin, uint8_t mode) {}
-void digitalWrite(uint8_t pin, uint8_t val) {}
 
 // --- System Includes ---
 #include "../include/config.h"

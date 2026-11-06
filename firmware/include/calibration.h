@@ -8,7 +8,11 @@
 #ifndef CALIBRATION_H
 #define CALIBRATION_H
 
+#ifdef UNIT_TEST
+#include "../test/test_stubs.h"
+#else
 #include <Arduino.h>
+#endif
 #include <Preferences.h>
 
 class Calibration {

@@ -1,15 +1,19 @@
 #ifndef SENSORS_H
 #define SENSORS_H
 
+#ifdef UNIT_TEST
+#include "../test/test_stubs.h"
+#else
 #include <Arduino.h>
-#include <DHT.h>
+#endif
+#include <DHTesp.h>
 #include "config.h"
 #include "calibration.h"
 #include "sensor_data.h"
 
 class Sensors {
  private:
-  DHT dht_;
+  DHTesp dht_; 
   int dhtErrorCount_;
   bool lastTankState_;
   bool lastRawTankState_;
@@ -21,8 +25,7 @@ class Sensors {
 
  public:
   Sensors()
-      : dht_(PIN_DHT, DHT_SENSOR_TYPE),
-        dhtErrorCount_(0),
+      : dhtErrorCount_(0),
         lastTankState_(false),
         lastRawTankState_(false),
         tankDebounceStart_(0) {}
@@ -37,7 +40,7 @@ class Sensors {
     lastRawTankState_ = initialTankState;
     tankDebounceStart_ = millis();
 
-    dht_.begin();
+    dht_.setup(PIN_DHT, DHTesp::DHT22);
 
     // Allow DHT startup stabilization.
     delay(1500);
@@ -72,8 +75,8 @@ class Sensors {
       data.soilMoisturePercent = constrain(data.soilMoisturePercent, 0.0f, 100.0f);
     }
 
-    data.temperatureC = dht_.readTemperature();
-    data.humidityPercent = dht_.readHumidity();
+    data.temperatureC = dht_.getTemperature();
+    data.humidityPercent = dht_.getHumidity();
 
     if (isnan(data.temperatureC) || isnan(data.humidityPercent)) {
       data.validReading = false;

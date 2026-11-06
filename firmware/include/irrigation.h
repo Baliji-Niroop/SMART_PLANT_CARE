@@ -1,7 +1,11 @@
 #ifndef IRRIGATION_H
 #define IRRIGATION_H
 
+#ifdef UNIT_TEST
+#include "../test/test_stubs.h"
+#else
 #include <Arduino.h>
+#endif
 #include "config.h"
 #include "sensor_data.h"
 

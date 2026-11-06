@@ -1,7 +1,11 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
+#ifdef UNIT_TEST
+#include "../test/test_stubs.h"
+#else
 #include <Arduino.h>
+#endif
 
 // Production firmware pin map (ESP32 DevKit V1)
 constexpr uint8_t PIN_SOIL_SENSOR = 34;   // Analog input, ADC1_CH6
