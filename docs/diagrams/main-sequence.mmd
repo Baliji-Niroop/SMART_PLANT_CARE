@@ -1,0 +1,49 @@
+---
+title: Main firmware interaction
+---
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e7f3e8","primaryTextColor":"#173b2b","primaryBorderColor":"#4f8a68","lineColor":"#52796f","secondaryColor":"#edf4f2","tertiaryColor":"#fff7e6","fontFamily":"Arial"}}}%%
+sequenceDiagram
+    autonumber
+    actor User as Maintainer
+    participant Main as firmware/src/main.cpp
+    participant Cal as Calibration
+    participant Sensors
+    participant Logic as IrrigationController
+    participant Relay as Relay output
+    participant Serial as Serial telemetry
+    participant MQTT as Optional MQTT
+
+    Main->>Serial: begin at 115200 baud
+    Main->>Cal: setup and open 10-second calibration window
+    opt User sends D or W during window
+        User->>Cal: calibration character over serial
+        Cal->>Cal: save ADC reference in NVS
+    end
+    Main->>Sensors: begin
+    Main->>Logic: begin and set relay off
+    Main->>MQTT: setup if configured
+
+    loop Firmware loop
+        Main->>Logic: update pump timer and watchdog
+        Main->>Sensors: update tank debounce
+        Main->>MQTT: service connection if enabled
+        opt Sensor interval elapsed (2 seconds)
+            Main->>Sensors: read sensor frame
+            Sensors->>Cal: read dry/wet references
+            Sensors-->>Main: SensorData
+            Main->>Logic: evaluate frame
+            alt All watering conditions pass
+                Logic-->>Main: shouldWater
+                Main->>Logic: startPump
+                Logic->>Relay: switch on
+            else A condition fails
+                Logic-->>Main: hold with reason
+            end
+        end
+        opt Serial report interval elapsed (3 seconds)
+            Main->>Serial: print sensor, decision, mode, pump
+        end
+        opt MQTT is connected and publish interval elapsed (30 seconds)
+            Main->>MQTT: publish telemetry
+        end
+    end

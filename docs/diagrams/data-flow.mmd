@@ -1,0 +1,21 @@
+---
+title: Sensor and irrigation data flow
+---
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e7f3e8","primaryTextColor":"#173b2b","primaryBorderColor":"#4f8a68","lineColor":"#52796f","secondaryColor":"#edf4f2","tertiaryColor":"#fff7e6","fontFamily":"Arial"}}}%%
+flowchart TD
+    adc["ADC soil value<br/>GPIO 34"] --> map["Map with dry/wet references<br/>clamp to 0-100%"]
+    temp["DHT22 temperature + humidity<br/>GPIO 4"] --> frame["Build SensorData frame"]
+    map --> frame
+    tank["Debounced tank switch<br/>GPIO 5"] --> frame
+    refs["Calibration references<br/>ESP32 NVS or defaults"] --> map
+    valid{"Frame valid?"} -->|No| invalidHold["HOLD<br/>Invalid sensor frame"]
+    frame --> valid
+    valid -->|Yes| checks["Check dry threshold<br/>3 consecutive readings<br/>environment, tank, cooldown"]
+    checks --> decision{"All conditions pass?"}
+    decision -->|No| decisionHold["HOLD<br/>Decision reason"]
+    decision -->|Yes| relay["Set relay output<br/>GPIO 18"]
+    relay --> pump["Pump runs for configured duration"]
+    pump --> cooldown["Cooldown begins"]
+    frame --> serial["Serial status report"]
+    checks --> serial
+    checks -. optional .-> mqtt["MQTT telemetry"]

@@ -1,0 +1,23 @@
+---
+title: Firmware GPIO assignments
+---
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e7f3e8","primaryTextColor":"#173b2b","primaryBorderColor":"#4f8a68","lineColor":"#52796f","secondaryColor":"#edf4f2","tertiaryColor":"#fff7e6","fontFamily":"Arial"}}}%%
+flowchart LR
+    subgraph Inputs
+        soil["Soil sensor output"]
+        dht["DHT22 data"]
+        tank["Tank switch"]
+    end
+    subgraph ESP32["ESP32 pin assignments from config.h"]
+        gpio34["GPIO 34<br/>ADC soil input"]
+        gpio4["GPIO 4<br/>DHT data"]
+        gpio5["GPIO 5<br/>Tank input, pull-up"]
+        gpio18["GPIO 18<br/>Relay output"]
+    end
+    relay["Relay input"]
+    soil --> gpio34
+    dht --> gpio4
+    tank --> gpio5
+    gpio18 --> relay
+    note["GPIO signal assignments only.<br/>Power, voltage compatibility, relay polarity,<br/>and pump wiring: TODO: confirm."]
+    note -.-> ESP32
