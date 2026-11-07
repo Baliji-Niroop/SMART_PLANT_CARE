@@ -41,13 +41,21 @@ Copy-Item -Path $sketchPath -Destination $stagedSketch -Force
 if ($Bootstrap) {
   Write-Host "[setup] Updating package index..."
   & $arduinoCli core update-index
+  if ($LASTEXITCODE -ne 0) {
+    throw "Arduino CLI core update-index failed with exit code $LASTEXITCODE"
+  }
 
   Write-Host "[setup] Installing ESP32 core (if needed)..."
   & $arduinoCli core install esp32:esp32@3.3.7
+  if ($LASTEXITCODE -ne 0) {
+    throw "Arduino CLI ESP32 core install failed with exit code $LASTEXITCODE"
+  }
 
   Write-Host "[setup] Installing required libraries (if needed)..."
   & $arduinoCli lib install "DHT sensor library for ESPx"
-  & $arduinoCli lib install "DHTesp"
+  if ($LASTEXITCODE -ne 0) {
+    throw "Arduino CLI DHT sensor library install failed with exit code $LASTEXITCODE"
+  }
 }
 
 Write-Host "[build] Compiling $sketchPath"
@@ -57,6 +65,9 @@ try {
     --build-path "$buildDir" `
     --output-dir "$buildDir" `
     "$stagingDir"
+  if ($LASTEXITCODE -ne 0) {
+    throw "Arduino CLI compilation failed with exit code $LASTEXITCODE"
+  }
 } finally {
   if (Test-Path $stagingDir) {
     Remove-Item -Path $stagingDir -Recurse -Force -ErrorAction SilentlyContinue

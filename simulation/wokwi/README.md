@@ -42,12 +42,10 @@ library installation behavior.
 
 The start helper attempts to invoke the Wokwi VS Code command. If that is not
 available, open the folder in VS Code and invoke the Wokwi simulator command
-manually. Wokwi extension/CLI setup and credential configuration are not
-verified here.
-
-`wokwi.toml` contains a placeholder token. The supported way to provide a
-private Wokwi token without modifying a tracked file is **TODO: confirm**.
-Do not commit a real token.
+manually. Before the first run, activate a Wokwi license through VS Code:
+press F1, choose **Wokwi: Request a new License**, and complete the browser
+authorization flow. The license is managed by the extension and must not be
+added to tracked project files.
 
 ## Validation status
 

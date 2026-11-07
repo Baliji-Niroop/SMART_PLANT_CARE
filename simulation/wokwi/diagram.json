@@ -50,6 +50,7 @@
     [ "relay1:VCC", "esp32:VIN", "red", [ "v-76.6", "h-307.6", "v216.1" ] ],
     [ "relay1:GND", "esp32:GND.2", "black", [ "v-38.6", "h-259.6", "v158.6" ] ],
     [ "relay1:IN", "esp32:D18", "purple", [ "h-0.4", "v43.3" ] ],
+    [ "relay1:COM", "esp32:VIN", "red", [] ],
     [ "relay1:NO", "pump_led:A", "blue", [ "h68", "v-30.4" ] ],
     [ "pump_led:C", "led_r:1", "blue", [ "h0.4", "v76.8" ] ],
     [ "led_r:2", "esp32:GND.2", "black", [ "v66", "h-467.35", "v-62.2" ] ]

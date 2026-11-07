@@ -13,7 +13,10 @@ if ($null -eq $codeCommand) {
 
 # Best-effort trigger for the Wokwi command from CLI via VS Code command URI.
 try {
-  & code --open-url "vscode://command/wokwi.start"
+  & code --open-url "vscode://command/wokwi-vscode.start"
+  if ($LASTEXITCODE -ne 0) {
+    throw "VS Code CLI exited with code $LASTEXITCODE"
+  }
   Write-Host "[start] Start command sent. If nothing opens, run: F1 -> Wokwi: Start Simulator"
 } catch {
   Write-Host "[start] Could not trigger Wokwi from CLI. Run manually: F1 -> Wokwi: Start Simulator"
