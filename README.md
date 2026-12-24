@@ -3,7 +3,7 @@
 **A small ESP32 controller that checks plant and tank conditions before it runs a pump.**
 
 [![PlatformIO](https://img.shields.io/badge/build-PlatformIO-orange?logo=platformio)](https://platformio.org/)
-[![CI](https://github.com/Baliji-Niroop/plant-care/actions/workflows/ci.yml/badge.svg)](https://github.com/Baliji-Niroop/plant-care/actions/workflows/ci.yml)
+[![CI](https://github.com/Baliji-Niroop/SMART_PLANT_CARE/actions/workflows/ci.yml/badge.svg)](https://github.com/Baliji-Niroop/SMART_PLANT_CARE/actions/workflows/ci.yml)
 [![Language](https://img.shields.io/badge/language-C%2B%2B11-blue)](https://isocpp.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -88,7 +88,7 @@ for details.
 ## Project structure
 
 ```text
-plant-care/
+SMART_PLANT_CARE/
 ├── firmware/
 │   ├── src/main.cpp             # Production firmware entry point
 │   ├── include/                 # Sensor, calibration, control, and telemetry modules
@@ -118,9 +118,11 @@ plant-care/
 
 ### Install, build, and test
 
-From the repository root, install PlatformIO:
+Download the project, then install PlatformIO from its folder:
 
 ```powershell
+git clone https://github.com/Baliji-Niroop/SMART_PLANT_CARE.git
+Set-Location SMART_PLANT_CARE
 python -m pip install platformio
 ```
 
