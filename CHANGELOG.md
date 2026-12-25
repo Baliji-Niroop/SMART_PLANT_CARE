@@ -9,7 +9,7 @@ Notable project changes are recorded here. Entries follow the
 - Added GitHub Actions checks for formatting, ESP32 builds, and native tests.
 - Added a local pre-commit formatting hook and repository clang-format config.
 - Added six code-derived Mermaid diagrams with SVG and PNG exports.
-- Added native irrigation tests; the current development run passed 10 tests.
+- Added native irrigation tests; the current development run passed 12 tests.
 - Added `.editorconfig` and updated setup and architecture documentation.
 
 ### Changed
@@ -21,6 +21,11 @@ Notable project changes are recorded here. Entries follow the
 - Refreshed the repository structure diagram to match the cleaned tree.
 
 ### Fixed
+- MQTT connection attempts no longer run while the pump is on. They could block
+  the loop and delay the pump timer and watchdog. The MQTT timeout is now 5
+  seconds instead of the library default of 15.
+- Stopping the pump early, for example in the error state, now starts the
+  cooldown. Two native tests cover this.
 - Invalid soil calibration and out-of-range ADC readings now invalidate the
   sensor frame instead of producing an apparent moisture value.
 

@@ -183,6 +183,13 @@ specific plant or installation. Check your sensor and hardware before use.
 - A failed soil calibration marks the frame invalid. References must be
   distinct and within the ESP32 ADC range.
 - The watchdog locks the pump state until the controller is reset.
+- Every stop of a running pump starts the cooldown, including an early stop in
+  the error state.
+- The firmware makes no MQTT calls while the pump runs, because a connection
+  attempt can block the loop and delay the pump timer. Telemetry resumes when
+  the pump stops, so the watering state itself is not published over MQTT.
+- The watchdog is a software timer in the main loop. It cannot stop the pump if
+  the ESP32 itself freezes.
 - The relay's electrical polarity and the pump/power wiring must be verified
   for the actual modules before connecting a pump.
 

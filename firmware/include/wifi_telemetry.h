@@ -22,6 +22,7 @@ class WifiTelemetry {
   bool mqttEnabled_;
   unsigned long lastMqttAttempt_;
   static constexpr unsigned long MQTT_RECONNECT_INTERVAL_MS = 15000UL;
+  static constexpr uint16_t MQTT_TIMEOUT_S = 5;  // library default is 15
 
   void connectWiFi() {
     Serial.print("[WiFi] Connecting to configured network ");
@@ -108,11 +109,12 @@ class WifiTelemetry {
     connectWiFi();
     client_.setServer(MQTT_BROKER, MQTT_PORT);
     client_.setCallback(mqttCallback);
+    client_.setSocketTimeout(MQTT_TIMEOUT_S);
   }
 
   /**
    * @brief Maintains the MQTT connection and processes incoming messages.
-   * Call frequently in loop().
+   * Call frequently in loop(), but not while the pump runs: a connection attempt can block.
    */
   void update() {
     if (!mqttEnabled_) return;

@@ -117,8 +117,13 @@ class IrrigationController {
     return true;
   }
 
+  // Every stop of a running pump starts the cooldown, including an early stop after an error.
   void stopPump() {
     digitalWrite(PIN_RELAY, RELAY_OFF);
+    if (pumpState_ == PUMP_RUNNING) {
+      lastWaterTime_ = millis();
+      consecutiveDryReadings_ = 0;
+    }
     pumpState_ = PUMP_OFF;
     pumpStartTime_ = 0;
   }
@@ -143,8 +148,6 @@ class IrrigationController {
 
     if (elapsed >= PUMP_ON_DURATION_MS) {
       stopPump();
-      lastWaterTime_ = millis();
-      consecutiveDryReadings_ = 0;
     }
   }
 

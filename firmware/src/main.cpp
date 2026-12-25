@@ -52,7 +52,10 @@ void loop() {
   // Keep sensors updated for proper fast-debouncing
   sensors.update();
 
-  wifiTelemetry.update();
+  // Network calls can block for seconds and would delay the pump timer, so none run while watering.
+  if (!irrigation.isRunning()) {
+    wifiTelemetry.update();
+  }
 
   // Read and evaluate sensors at a fixed interval.
   const bool dueForRead = (millis() - lastSensorReadMs) >= SENSOR_READ_INTERVAL_MS;
@@ -108,7 +111,9 @@ void loop() {
   }
 
   telemetry.periodicReport(currentData, lastDecision, systemState, irrigation);
-  wifiTelemetry.publishData(currentData, systemState, lastDecision.reason.c_str());
+  if (!irrigation.isRunning()) {
+    wifiTelemetry.publishData(currentData, systemState, lastDecision.reason.c_str());
+  }
 
   delay(MAIN_LOOP_DELAY_MS);
 }

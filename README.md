@@ -223,7 +223,7 @@ tests, and formatting check on pushes and pull requests.
 ## Progress
 
 - [x] Production ESP32 firmware builds with PlatformIO.
-- [x] Ten native tests pass in the development environment.
+- [x] Twelve native tests pass in the development environment.
 - [x] Code-derived Mermaid diagrams are in `docs/diagrams/`.
 - [ ] Confirm component models, electrical wiring, relay polarity, and power
   requirements against the actual hardware.

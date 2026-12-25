@@ -14,10 +14,10 @@ python -m platformio test -e native
 ```
 
 In the current development environment, the ESP32 build succeeds and the
-native suite reports 10 passing tests. The native coverage includes soil
+native suite reports 12 passing tests. The native coverage includes soil
 mapping and invalid calibration references, invalid sensor-frame hold,
 wet-soil hold, dry-reading debounce, temperature and humidity limits,
-empty-tank hold, cooldown, watchdog lockout, and the watering path. Tank
+empty-tank hold, cooldown after a normal or early stop, watchdog lockout, and the watering path. Tank
 switch debounce and DHT error recovery are not covered by the native suite.
 
 ## Manual checks — not yet recorded

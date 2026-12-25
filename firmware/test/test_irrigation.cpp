@@ -103,6 +103,30 @@ void testCooldownHoldsPump() {
   TEST_ASSERT_FALSE(controller.evaluate(data).shouldWater);
 }
 
+void testEarlyStopStartsCooldown() {
+  IrrigationController controller;
+  const SensorData data = validDryReading();
+  mock_millis_val = 1;
+  TEST_ASSERT_TRUE(controller.startPump());
+  mock_millis_val += PUMP_ON_DURATION_MS / 2;
+  controller.stopPump();
+
+  TEST_ASSERT_TRUE(controller.inCooldown());
+  for (uint8_t i = 0; i < DECISION_DEBOUNCE_READINGS; ++i) {
+    TEST_ASSERT_FALSE(controller.evaluate(data).shouldWater);
+  }
+  mock_millis_val += PUMP_COOLDOWN_MS;
+  TEST_ASSERT_TRUE(controller.evaluate(data).shouldWater);
+}
+
+void testStoppingIdlePumpDoesNotStartCooldown() {
+  IrrigationController controller;
+  mock_millis_val = 1000;
+  controller.stopPump();
+
+  TEST_ASSERT_FALSE(controller.inCooldown());
+}
+
 void testWatchdogStopsAndLocksPump() {
   IrrigationController controller;
   mock_millis_val = 1;
@@ -139,6 +163,8 @@ int main() {
   RUN_TEST(testUnsafeHumidityHoldsPump);
   RUN_TEST(testEmptyTankHoldsPump);
   RUN_TEST(testCooldownHoldsPump);
+  RUN_TEST(testEarlyStopStartsCooldown);
+  RUN_TEST(testStoppingIdlePumpDoesNotStartCooldown);
   RUN_TEST(testWatchdogStopsAndLocksPump);
   RUN_TEST(testAllConditionsAllowWatering);
   return UNITY_END();
